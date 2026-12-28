@@ -3,25 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حقيبة الألعاب</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
 <style>
-body{text-align:center;font-family:sans-serif;background:#17212b;color:#fff}
-button{font-size:80px;border:0;background:none;margin:30px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Cairo,sans-serif;color:#f4f7ff;text-align:center;padding:16px 16px 110px;background:radial-gradient(circle at 50% 0,#3b2a86,#120f2e 65%) fixed #120f2e}
+h2{font-size:30px;margin:8px 0}
+h3{display:inline-block;margin:4px 0 20px;padding:6px 22px;border-radius:40px;background:#ffffff14;border:1px solid #ffffff2e}
+.page{display:none;max-width:420px;margin:auto}.page.on{display:block}
+.item{display:flex;align-items:center;gap:16px;width:100%;padding:18px;border:0;border-radius:24px;color:#fff;text-align:right;font:800 22px Cairo,sans-serif;background:linear-gradient(135deg,#7b4dff,#1fb6d9);box-shadow:0 8px 0 #2b2375,0 18px 30px #0008}
+.item:active{transform:translateY(6px);box-shadow:0 2px 0 #2b2375}
+.item svg{width:76px;height:76px;flex:none;background:#120f2e66;border-radius:18px}
+.item small{display:block;font-size:14px;font-weight:500}
+input,.btn{width:100%;padding:16px;margin:8px 0;border:0;border-radius:16px;font:500 17px Cairo,sans-serif}
+.btn{background:#ffcb45;color:#221a4d;font-weight:800}
+input{direction:ltr;text-align:left}
+nav{position:fixed;bottom:12px;left:12px;right:12px;display:flex;padding:6px;border-radius:24px;background:#221c52;border:1px solid #ffffff2e}
+nav button{flex:1;padding:12px;border:0;border-radius:18px;background:none;color:#fff;font:800 17px Cairo,sans-serif}
+nav button:active{background:#7b4dff}
+canvas{width:100%;max-width:360px;background:#0f1c33;border-radius:24px;border:2px solid #7b4dff;touch-action:none}
 </style>
 </head>
 <body>
-<h2>اجمع العملات</h2>
-<h1 id="s">0</h1>
-<button onclick="tap()">🪙</button>
+<h2>🎒 حقيبة الألعاب</h2>
+<h3>🪙 نقاطك: <span id="pts">0</span></h3>
+
+<div id="games" class="page on">
+  <button class="item" onclick="show('zig')">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 68L52 50 24 32 50 12" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="12" r="9" fill="#ffcb45"/></svg>
+    <span>الزگزاگ<small>المس وغيّر الاتجاه</small></span>
+  </button>
+</div>
+
+<div id="zig" class="page">
+  <canvas id="c" width="360" height="480"></canvas>
+  <p>المس الشاشة لتغيير الاتجاه</p>
+</div>
+
+<div id="wallet" class="page">
+  <h3>رصيد USDT: ‎0.00</h3>
+  <p>السحب غير متاح حالياً.</p>
+  <input id="addr" placeholder="TRC20 address (T...)">
+  <button class="btn" onclick="saveAddr()">حفظ العنوان</button>
+  <p id="msg"></p>
+</div>
+
+<nav>
+  <button onclick="show('games')">🎮 الألعاب</button>
+  <button onclick="show('wallet')">👛 المحفظة</button>
+</nav>
+
 <script>
-Telegram.WebApp.expand();
-let p = Number(localStorage.getItem("points")) || 0;
-const s = document.getElementById("s");
-s.textContent = p;
-function tap(){
-  s.textContent = ++p;
-  localStorage.setItem("points", p);
+if (window.Telegram) Telegram.WebApp.expand();
+const $ = id => document.getElementById(id);
+let points = Number(localStorage.getItem("points")) || 0;
+$("pts").textContent = points;
+$("addr").value = localStorage.getItem("usdt") || "";
+
+function show(id){
+  document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
+  $(id).classList.add("on");
+  running = false;
+  if (id === "zig") { reset(); draw(); }
 }
+function saveAddr(){
+  const a = $("addr").value.trim();
+  if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) {
+    $("msg").textContent = "العنوان غير صحيح";
+    return;
+  }
+  localStorage.setItem("usdt", a);
+  $("msg").textContent = "تم الحفظ على هاتفك ✅";
+}
+
+const c = $("c"), g = c.getContext("2d");
+const r = window.devicePixelRatio || 1;
+c.width = 360*r; c.height = 480*r; g.scale(r,r);
+let path, x, h, dir, score, running = false, over = false;
+
+function reset(){
+  path = [{h:-200,x:0},{h:100,x:0}];
+  x = 0; h = 0; dir = 1; score = 0; over = false;
+  grow();
+}
+function grow(){
+  while (path[path.length-1].h < h + 600) {
+    const p = path[path.length-1];
+    const len = 50 + Math.random()*80;
+    let d = path.length % 2 ? -1 : 1;
+    path.push({h:p.h + len, x:p.x + d*len});
+  }
+  while (path[1].h < h - 200) path.shift();
+}
+function center(at){
+  let i = 1;
+  while (path[i].h < at) i++;
+  const a = path[i-1], b = path[i];
+  return a.x + (b.x-a.x)*(at-a.h)/(b.h-a.h);
+}
+function draw(){
+  g.clearRect(0,0,360,480);
+  const sx = wx => 180 + wx - x, sy = wh => 380 - (wh - h);
+  g.strokeStyle = "#3d6fb6"; g.lineWidth = 60; g.lineJoin = "miter";
+  g.beginPath();
+  path.forEach((p,i) => i ? g.lineTo(sx(p.x),sy(p.h)) : g.moveTo(sx(p.x),sy(p.h)));
+  g.stroke();
+  g.fillStyle = "#ffc43d";
+  g.beginPath(); g.arc(180,380,10,0,7); g.fill();
+  g.fillStyle = "#fff"; g.font = "24px sans-serif"; g.textAlign = "center";
+  g.fillText(score, 180, 40);
+  if (!running) g.fillText(over ? "انتهت! المس للإعادة" : "المس للبدء", 180, 240);
+}
+let last = 0;
+function loop(t){
+  if (!running) return;
+  const step = Math.min(t - last, 40) * (0.12 + score*0.001);
+  last = t;
+  h += step; x += dir*step; grow();
+  const s = Math.floor(h/100);
+  if (s > score) { score = s; points++; localStorage.setItem("points", points); $("pts").textContent = points; }
+  if (Math.abs(x - center(h)) > 40) { running = false; over = true; }
+  draw();
+  if (running) requestAnimationFrame(loop);
+}
+c.addEventListener("pointerdown", () => {
+  if (running) { dir = -dir; return; }
+  if (over) reset();
+  running = true; last = performance.now();
+  requestAnimationFrame(loop);
+});
 </script>
 </body>
 </html>
