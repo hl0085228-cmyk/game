@@ -26,12 +26,42 @@ canvas{width:100%;max-width:360px;background:#0f1c33;border-radius:24px;border:2
 .item{border:1px solid #ffffff55;background:linear-gradient(135deg,#8f5bff,#3157d5 55%,#12b5c9)}
 canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
 .item span{font-size:24px}
+#wallet{margin-bottom:22px;padding:18px;border-radius:28px;background:linear-gradient(145deg,#4b2fb0,#1d1650 60%,#0f4f6b);border:1px solid #ffcb4588;box-shadow:0 14px 34px #000a,inset 0 1px 0 #ffffff33}
+#wallet small{display:block;font-size:14px;opacity:.85;user-select:all}
+.amount{font-size:20px}.amount b{font-size:42px;color:#ffcb45}
+#icon{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 0 16px;border:1px solid #ffffff44;border-radius:16px;background:#1c2540;box-shadow:0 8px 20px #000a}
+#form input{direction:rtl;text-align:right}
+#bstage{height:260px;display:flex;align-items:center;justify-content:center}
+#bshape{font-size:80px;line-height:1}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#grid button{aspect-ratio:1;border:1px solid #ffffff44;border-radius:14px;background:#3157d5;color:#fff;font:800 18px Cairo,sans-serif}
+#grid button.dug{background:#ffffff12}
+#wmsg{margin:6px 0 0}#wmsg:empty{display:none}
+.row{margin:10px 0;padding:12px 16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
+.row button{width:48%;margin:8px 1% 0;padding:10px;border:0;border-radius:12px;color:#fff;font:800 16px Cairo,sans-serif}
 </style>
 </head>
 <body>
 <h2>اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
+  <div id="admin" hidden></div>
+  <button id="icon" aria-label="المحفظة" aria-expanded="false" onclick="this.setAttribute('aria-expanded', !($('wallet').hidden = !$('wallet').hidden))"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="#e9eef7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 13v23a4 4 0 0 0 4 4h28V17H12a4 4 0 0 1 0-8h24v8"/><path d="M40 24H30a4.500 4.500 0 0 0 0 9h10"/><circle cx="31" cy="28.500" r="1"/></svg></button>
+  <div id="wallet" hidden>
+    <small>رصيدك</small>
+    <div class="amount"><b id="bal">...</b> نقطة</div>
+    <small>الأيدي: <span id="uid">—</span></small>
+    <button class="btn" onclick="$('form').hidden = !$('form').hidden">💸 سحب</button>
+    <div id="form" hidden>
+      <p>السحب عبر تطبيق Koin</p>
+      <input id="code" maxlength="64" placeholder="رمز الإحالة" aria-label="رمز الإحالة">
+      <input id="amount" inputmode="numeric" placeholder="عدد النقاط المراد سحبها" aria-label="عدد النقاط">
+      <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
+      <h3>سجل السحوبات</h3>
+      <div id="history"></div>
+    </div>
+    <p id="wmsg"></p>
+  </div>
   <button class="item" style="margin-bottom:22px" onclick="show('zig')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 68L52 50 24 32 50 12" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="12" r="9" fill="#ffcb45"/></svg>
     <span>كرة الزگزاك<small>المس وغيّر الاتجاه</small></span>
@@ -39,6 +69,14 @@ canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
   <button class="item" onclick="show('car')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="23" y="10" width="30" height="56" rx="10" fill="#ffcb45"/><rect x="28" y="24" width="20" height="14" rx="3" fill="#221a4d"/></svg>
     <span>سباق السيارات<small>اصمد واربح 1000 نقطة</small></span>
+  </button>
+  <button class="item" style="margin-top:22px" onclick="show('balloon')">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="38" cy="30" rx="20" ry="23" fill="#ff5a5f"/><path d="M38 53l-5 6h10zM38 59q-8 6 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>
+    <span>البالونة<small>مجانية: اجمع قبل أن تنفجر</small></span>
+  </button>
+  <button class="item" style="margin-top:22px" onclick="show('hunt')">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 34q0-18 24-18t24 18z" fill="#b7791f"/><rect x="14" y="34" width="48" height="26" rx="4" fill="#8b5a14"/><rect x="32" y="30" width="12" height="16" rx="3" fill="#ffcb45"/></svg>
+    <span>البحث عن الكنز<small>مجانية: اربح 100 نقطة</small></span>
   </button>
 </div>
 
@@ -52,6 +90,20 @@ canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
   <p>المس الشاشة لتغيير الاتجاه</p>
 </div>
 
+<div id="balloon" class="page">
+  <h3 id="bleft">...</h3>
+  <div id="bstage"><div id="bshape">🎈</div></div>
+  <div class="amount"><b id="bval">0</b> نقطة</div>
+  <p id="bmsg"></p>
+  <button id="bbtn" class="btn" onclick="balloonTap()">ابدأ</button>
+</div>
+
+<div id="hunt" class="page">
+  <h3 id="hleft">...</h3>
+  <div id="grid"></div>
+  <p id="hmsg"></p>
+</div>
+
 <button id="back" class="btn" onclick="show('games')" hidden>⬅ رجوع</button>
 
 <script>
@@ -63,7 +115,10 @@ function show(id){
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
   $("back").hidden = id === "games";
-  running = false; stopCar();
+  running = false; stopCar(); stopBalloon();
+  if (id === "balloon") balloonInfo();
+  if (id === "hunt") huntInfo();
+  if (id === "games") loadWallet();
   if (id === "car") { cs = newCar(1); paint(); }
   if (id === "zig") { reset(); draw(); }
 }
@@ -111,6 +166,152 @@ async function api(path, data={}){
   return res.json();
 }
 
+function row(parent, text){
+  const d = document.createElement("div");
+  d.className = "row"; d.textContent = text; parent.append(d);
+  return d;
+}
+async function loadWallet(){
+  $("uid").textContent = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || "—";
+  let d;
+  try { d = await api("/me"); }
+  catch (e) { $("bal").textContent = "—"; $("wmsg").textContent = "تعذر تحميل المحفظة (" + e.message + ")"; return; }
+  $("bal").textContent = d.points;
+  const names = {pending:"⏳ بانتظار الموافقة", approved:"✅ تمت الموافقة", rejected:"❌ مرفوض"};
+  $("history").replaceChildren();
+  for (const w of d.history)
+    row($("history"), w.amount + " نقطة — " + names[w.status] + "\nرمز الإحالة: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
+  if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
+  $("admin").hidden = !d.requests;
+  $("admin").replaceChildren();
+  if (!d.requests) return;
+  row($("admin"), "🛡 طلبات السحب المعلقة: " + d.requests.length);
+  for (const w of d.requests) {
+    const box = row($("admin"), "اللاعب: " + w.uid + "\nرمز الإحالة: " + w.code + "\nالنقاط: " + w.amount + "\n");
+    for (const [label, ok, color] of [["موافقة",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
+      const b = document.createElement("button");
+      b.textContent = label; b.style.background = color;
+      b.onclick = () => decide(w, ok);
+      box.append(b);
+    }
+  }
+}
+async function withdraw(){
+  const code = $("code").value.trim();
+  const amount = Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660));
+  if (!code || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل رمز الإحالة وعدد نقاط صحيحاً"; return; }
+  $("sendw").disabled = true;
+  try {
+    await api("/withdraw", {code, amount});
+    $("form").hidden = true; $("amount").value = "";
+    $("wmsg").textContent = "⏳ تم إرسال طلبك، بانتظار الموافقة على السحب";
+  } catch (e) {
+    $("wmsg").textContent = e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")";
+  }
+  $("sendw").disabled = false;
+  loadWallet();
+}
+async function decide(w, ok){
+  if (!confirm((ok ? "موافقة على " : "رفض ") + w.amount + " نقطة للاعب " + w.uid + "؟")) return;
+  try { await api("/decide", {id:w.id, ok}); }
+  catch (e) { alert("تعذر التنفيذ (" + e.message + ")"); }
+  loadWallet();
+}
+
+let bid = null, bstart = 0, bframe = 0, btimer = 0, bbusy = false;
+function stopBalloon(){ bid = null; cancelAnimationFrame(bframe); clearTimeout(btimer); }
+function bset(value, shape){
+  $("bval").textContent = value;
+  $("bshape").textContent = shape;
+  $("bshape").style.transform = "scale(" + (1 + value/50) + ")";
+}
+async function balloonInfo(){
+  bset(0, "🎈"); $("bmsg").textContent = ""; $("bbtn").textContent = "ابدأ"; $("bbtn").disabled = true;
+  try {
+    const d = await api("/balloon/info");
+    $("bleft").textContent = "المحاولات المتبقية اليوم: " + d.left;
+    $("bbtn").disabled = !d.left;
+  } catch (e) { $("bmsg").textContent = "تعذر الاتصال (" + e.message + ")"; }
+}
+function inflate(){
+  if (!bid) return;
+  const value = Math.min(100, Math.floor((performance.now() - bstart) / 100));
+  bset(value, "🎈");
+  if (value >= 100) return balloonCollect();
+  bframe = requestAnimationFrame(inflate);
+}
+function balloonEnd(d){
+  stopBalloon();
+  bset(d.won, d.burst ? "💥" : "🎈");
+  $("bmsg").textContent = d.burst ? "انفجرت! لم تربح هذه الجولة، ورصيدك كما هو" : "✅ ربحت " + d.won + " نقطة";
+  $("bbtn").textContent = "ابدأ من جديد"; $("bbtn").disabled = !+$("bleft").dataset.left;
+}
+async function balloonCheck(){
+  const mine = bid;
+  if (!mine) return;
+  try {
+    const d = await api("/balloon/check", {id:mine});
+    if (bid !== mine) return;
+    if (d.burst) return balloonEnd(d);
+  } catch (e) {}
+  if (bid === mine) btimer = setTimeout(balloonCheck, 500);
+}
+async function balloonCollect(){
+  const mine = bid;
+  if (!mine) return;
+  cancelAnimationFrame(bframe); clearTimeout(btimer); $("bbtn").disabled = true;
+  try {
+    const d = await api("/balloon/collect", {id:mine});
+    if (bid === mine) balloonEnd(d);
+  } catch (e) {
+    if (bid !== mine) return;
+    stopBalloon(); $("bmsg").textContent = "تعذر احتساب الجولة (" + e.message + ")";
+    $("bbtn").textContent = "ابدأ من جديد"; $("bbtn").disabled = false;
+  }
+}
+async function balloonTap(){
+  if (bid) return balloonCollect();
+  if (bbusy) return;
+  bbusy = true; $("bbtn").disabled = true; $("bmsg").textContent = ""; bset(0, "🎈");
+  try {
+    const d = await api("/balloon/start");
+    if (!$("balloon").classList.contains("on")) return;
+    bid = d.id; bstart = performance.now();
+    $("bleft").textContent = "المحاولات المتبقية اليوم: " + d.left; $("bleft").dataset.left = d.left;
+    $("bbtn").textContent = "اجمع"; $("bbtn").disabled = false;
+    inflate(); balloonCheck();
+  } catch (e) {
+    $("bmsg").textContent = e.message === "429" ? "انتهت محاولات اليوم" : "تعذر الاتصال (" + e.message + ")";
+  } finally { bbusy = false; }
+}
+
+let hbusy = false;
+function huntPaint(d){
+  $("hleft").textContent = "الحفرات المتبقية: " + d.left;
+  $("grid").replaceChildren();
+  for (let i=0; i<50; i++) {
+    const b = document.createElement("button"), dug = d.dug.includes(i);
+    b.textContent = d.treasure === i ? "💰" : dug ? "✖" : i+1;
+    if (dug) b.className = "dug";
+    b.disabled = dug || d.over;
+    b.onclick = () => huntDig(i);
+    $("grid").append(b);
+  }
+  $("hmsg").textContent = d.found ? "🎉 وجدت الكنز وربحت 100 نقطة" : d.over ? "انتهت حفرات اليوم، عد غداً" : "اختر مربعاً للبحث عن الكنز";
+}
+async function huntInfo(){
+  $("grid").replaceChildren(); $("hmsg").textContent = "";
+  try { huntPaint(await api("/hunt/info")); }
+  catch (e) { $("hmsg").textContent = "تعذر الاتصال (" + e.message + ")"; }
+}
+async function huntDig(cell){
+  if (hbusy) return;
+  hbusy = true;
+  try { huntPaint(await api("/hunt/dig", {cell})); }
+  catch (e) { $("hmsg").textContent = "تعذر الحفر (" + e.message + ")"; }
+  hbusy = false;
+}
+
 function reset(){ st = newGame(1); }
 function draw(msg){
   const sky = g.createLinearGradient(0,0,0,480);
@@ -149,7 +350,7 @@ async function finish(){
   running = false; busy = true;
   draw("جارٍ التحقق...");
   if (!id) draw("تدريب بلا نقاط (" + why + ")");
-  else try { await api("/finish", {id, taps}); draw(st.coins ? "✅ تمت إضافة " + st.coins*5 + " نقطة\nإلى رصيدك داخل البوت" : "لم تجمع عملات\nالمس للإعادة"); }
+  else try { await api("/finish", {id, taps}); draw(st.coins ? "✅ تمت إضافة " + st.coins*5 + " نقطة\nإلى محفظتك" : "لم تجمع عملات\nالمس للإعادة"); }
   catch (e) { draw("لم تُحتسب (" + e.message + ")"); }
   busy = false;
 }
@@ -210,8 +411,8 @@ function paint(msg){
   k.fillStyle = "#46535a"; k.fillRect(0,0,360,480);
   k.fillStyle = "#7cbf3f"; k.fillRect(0,0,20,480); k.fillRect(340,0,20,480);
   k.fillStyle = "#ddd";
-  for (let x=100; x<340; x+=80) for (let y=(cs.n*5)%80-80; y<480; y+=80) k.fillRect(x-2,y,4,40);
-  for (let y=(cs.n*5)%96-96; y<500; y+=96) for (const tx of [10,350]) {
+  for (let x=100; x<340; x+=80) for (let y=(cs.n*11)%80-80; y<480; y+=80) k.fillRect(x-2,y,4,40);
+  for (let y=(cs.n*11)%96-96; y<500; y+=96) for (const tx of [10,350]) {
     k.fillStyle = "#2f7d32"; k.beginPath(); k.arc(tx,y,13,0,7); k.fill();
     k.fillStyle = "#4caf50"; k.beginPath(); k.arc(tx-3,y-3,8,0,7); k.fill();
   }
@@ -264,6 +465,7 @@ cv.addEventListener("pointerdown", async e => {
   requestAnimationFrame(drive);
   cbusy = false;
 });
+loadWallet();
 </script>
 </body>
 </html>
