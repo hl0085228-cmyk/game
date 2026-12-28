@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{text-align:center;font-family:sans-serif;background:#17212b;color:#fff}
+button{font-size:80px;border:0;background:none;margin:30px}
+</style>
+</head>
+<body>
+<h2>اجمع العملات</h2>
+<h1 id="s">0</h1>
+<button onclick="tap()">🪙</button>
+<script>
+Telegram.WebApp.expand();
+let p = Number(localStorage.getItem("points")) || 0;
+const s = document.getElementById("s");
+s.textContent = p;
+function tap(){
+  s.textContent = ++p;
+  localStorage.setItem("points", p);
+}
+</script>
+</body>
+</html>
