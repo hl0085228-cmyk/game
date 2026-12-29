@@ -64,6 +64,9 @@ body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 #adclose{position:absolute;top:12px;left:12px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px;cursor:pointer}
 #adview #adopen{width:auto;align-self:center;margin:0;padding:6px 18px;font-size:14px}
 #admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
+#admedia iframe{width:100%;height:60vh;border:0;border-radius:16px}
+#hstart[hidden]{display:none}
+body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
 body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
@@ -158,6 +161,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 
 <div id="hunt" class="page">
   <h3 id="hleft">...</h3>
+  <button id="hstart" class="btn" hidden>ابدأ اللعب</button>
   <div id="grid"></div>
     <p id="hmsg"></p>
 </div>
@@ -175,7 +179,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <p id="bamsg"></p>
   <h3>لوحة الإعلانات</h3>
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
-  <p>اختر صورة من هاتفك، أو ضع رابط الصورة أو الفيديو (mp4)</p>
+  <p>اختر صورة من هاتفك، أو ضع رابط الصورة أو الفيديو (mp4 أو يوتيوب أو تيك توك أو إنستغرام)</p>
   <input id="afile" type="file" accept="image/*" aria-label="صورة من الهاتف">
   <input id="amedia" placeholder="https://... (media)" aria-label="رابط الصورة أو الفيديو">
   <input id="alink" placeholder="https://... (open link)" aria-label="رابط الفتح">
@@ -381,23 +385,30 @@ async function balloonTap(){
   } finally { bbusy = false; }
 }
 
-let hbusy = false;
+let hbusy = false, hstarted = false;
 function huntPaint(d){
-  $("hleft").textContent = "الحفرات المتبقية: " + d.left;
+  $("hleft").textContent = "المحاولات المتبقية: " + d.left;
  
   $("grid").replaceChildren();
-  for (let i=0; i<50; i++) {
+  for (let i=0; i<20; i++) {
     const b = document.createElement("button"), dug = d.dug.includes(i);
     b.textContent = d.treasure === i ? "💰" : dug ? "✖" : i+1;
     if (dug) b.className = "dug";
-    b.disabled = dug && !d.over;
-    b.onclick = () => d.over ? huntNew() : huntDig(i);
+    b.disabled = !hstarted || d.over || dug;
+    b.onclick = () => huntDig(i);
     $("grid").append(b);
   }
-  $("hmsg").textContent = d.found ? (d.won === 0 ? "🎉 وجدت الكنز، لكنك بلغت حد الربح اليومي" : "🎉 وجدت الكنز" + (d.won ? " وربحت " + money(d.won) : "")) : d.over ? "انتهت الحفرات" : "اختر مربعاً للبحث عن الكنز";
-  if (d.over) $("hmsg").textContent += " — المس أي مربع للعب من جديد";
+  $("hmsg").textContent = d.found ? (d.won === 0 ? "🎉 وجدت الكنز، لكنك بلغت حد الربح اليومي" : "🎉 وجدت الكنز" + (d.won ? " وربحت " + money(d.won) : "")) : d.over ? "انتهت اللعبة" : "اختر مربعاً للبحث عن الكنز";
+  const start = $("hstart");
+  start.hidden = hstarted && !d.over;
+  start.onclick = () => {
+    hstarted = true;
+    if (d.over) huntNew(); else huntPaint(d);
+  };
+  if (!hstarted && !d.over) $("hmsg").textContent = "اضغط ابدأ اللعب";
 }
 async function huntInfo(){
+  hstarted = false; $("hstart").hidden = true;
   $("grid").replaceChildren(); $("hmsg").textContent = "";
   try { huntPaint(await api("/hunt/info")); }
   catch (e) { $("hmsg").textContent = "تعذر الاتصال (" + e.message + ")"; }
@@ -441,14 +452,33 @@ function openLink(url){
   else if (tg?.openLink) tg.openLink(url);
   else window.open(url, "_blank");
 }
+// يحوّل رابط يوتيوب أو تيك توك أو إنستغرام إلى رابط تشغيل داخل الصفحة
+function embedUrl(link){
+  let u;
+  try { u = new URL(link); } catch (e) { return null; }
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  let m;
+  if (host === "youtu.be" || host === "youtube.com") {
+    const id = host === "youtu.be" ? u.pathname.slice(1)
+      : u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
+    return /^[\w-]{11}$/.test(id || "") ? "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1" : null;
+  }
+  if (host === "tiktok.com" && (m = u.pathname.match(/\/video\/(\d+)/)))
+    return "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1";
+  if (host === "instagram.com" && (m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/)))
+    return "https://www.instagram.com/" + (m[1] === "reels" ? "reel" : m[1]) + "/" + m[2] + "/embed";
+  return null;
+}
 function showOwnAd({ad, view, seconds}){
   return new Promise((resolve, reject) => {
-    const video = ad.type === "video";
-    const m = document.createElement(video ? "video" : "img");
+    const embed = embedUrl(ad.media);
+    const video = !embed && ad.type === "video";
+    const m = document.createElement(embed ? "iframe" : video ? "video" : "img");
     let left = seconds, timer = 0;
     const close = () => { clearInterval(timer); if (video) m.pause(); $("admedia").replaceChildren(); $("adview").hidden = true; };
     const fail = text => { close(); reject(new Error(text)); };
-    m.src = ad.media;
+    if (embed) { m.allow = "autoplay; encrypted-media; fullscreen"; m.referrerPolicy = "strict-origin-when-cross-origin"; }
+    m.src = embed || ad.media;
     // بلا أزرار تحكم حتى لا يقفز اللاعب بالفيديو، واللمس يشغّله ويفتح الصوت
     if (video) { m.playsInline = true; m.loop = true; m.onclick = () => { m.muted = false; m.play(); }; }
     let seen = -1;
@@ -525,7 +555,12 @@ async function shrink(file){
   return c.toDataURL("image/jpeg", 0.8);
 }
 async function saveAd(){
-  const type = $("atype").value, file = $("afile").files[0];
+  const link = $("amedia").value.trim(), social = !!embedUrl(link);
+  if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/i.test(link) && !social) {
+    $("amsg").textContent = "رابط غير مدعوم: استعمل الرابط الكامل للفيديو وليس المختصر";
+    return;
+  }
+  const type = social ? "video" : $("atype").value, file = $("afile").files[0];
   $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
   try {
     const media = type === "image" && file ? await shrink(file) : $("amedia").value.trim();
