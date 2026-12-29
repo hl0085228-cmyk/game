@@ -133,8 +133,14 @@ body.play #pstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 @keyframes adpulse{50%{transform:scale(1.06);box-shadow:0 0 30px #1fb6d9cc,inset 0 1px 0 #fff6}}
 #spad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:8px auto;direction:ltr}
 #spad button{height:42px;border:1.5px solid #ffd766;border-radius:12px;background:#ffcb4514;color:#ffe08a;font-size:18px;touch-action:none}
-#spad [data-d="0"]{grid-column:2}
-body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 230px)*0.75))}
+#spad [data-d="0"]{grid-area:1/2}
+#spad [data-d="3"]{grid-area:2/1}
+#spad [data-d="1"]{grid-area:2/3}
+#spad [data-d="2"]{grid-area:3/2}
+/* لعبة السيارة والحية جنباً إلى جنب */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#games .pair .item{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:0!important}
+body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280px)*0.75))}
 /* أزرار بدء اللعب: شفافة بإطار ذهبي متوهج */
 #bbtn,#pbtn,#hstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;text-shadow:0 0 10px #ffcb45aa;box-shadow:0 0 18px #ffcb4566,inset 0 0 14px #ffcb4533;animation:startglow 2s ease-in-out infinite}
 #bbtn:active,#pbtn:active,#hstart:active{background:#ffcb4540}
@@ -152,10 +158,16 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 230p
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 68L52 50 24 32 50 12" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="12" r="9" fill="#ffcb45"/></svg>
     <span>كرة الزگزاك<small>اجمع 100 واربح 0.05 USDT</small></span>
   </button>
+  <div class="pair">
   <button class="item" onclick="show('car')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="23" y="10" width="30" height="56" rx="10" fill="#ffcb45"/><rect x="28" y="24" width="20" height="14" rx="3" fill="#221a4d"/></svg>
     <span>سباق السيارات<small>اصمد واربح 0.05 USDT</small></span>
   </button>
+  <button class="item" style="margin-top:22px" onclick="show('snake')">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 58h30V40H24V22h28" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="22" r="8" fill="#4ade80"/><circle cx="59" cy="19" r="2" fill="#000"/><circle cx="62" cy="54" r="5" fill="#ff8fa3"/></svg>
+    <span>لعبة الحية<small>كل 100 دودة واربح 0.05 USDT</small></span>
+  </button>
+  </div>
   <button class="item" style="margin-top:22px" onclick="show('balloon')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="38" cy="30" rx="20" ry="23" fill="#ff5a5f"/><path d="M38 53l-5 6h10zM38 59q-8 6 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>
     <span>البالونة<small>اجمع قبل أن تنفجر، حتى 0.05 USDT</small></span>
@@ -167,10 +179,6 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 230p
   <button class="item" style="margin-top:22px" onclick="show('plane')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><text x="38" y="52" font-size="42" text-anchor="middle">✈️</text></svg>
     <span>الطيارة<small>اقفز قبل السقوط، بحدود 0.05 USDT</small></span>
-  </button>
-  <button class="item" style="margin-top:22px" onclick="show('snake')">
-    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 58h30V40H24V22h28" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="22" r="8" fill="#4ade80"/><circle cx="59" cy="19" r="2" fill="#000"/><circle cx="62" cy="54" r="5" fill="#ff8fa3"/></svg>
-    <span>لعبة الحية<small>كل 100 دودة واربح 0.05 USDT</small></span>
   </button>
 </div>
 
@@ -1036,7 +1044,7 @@ async function snakeStart(){
   if (!$("snake").classList.contains("on")) return;
   sid = d.id; sn = newSnake(d.seed); smoves = []; sturns = [];
   srunning = true; snakeDraw();
-  stimer = setInterval(snakeStep, 150);
+  stimer = setInterval(snakeStep, 280);
 }
 let sfrom = null;
 sv.addEventListener("pointerdown", e => { sfrom = [e.clientX, e.clientY]; if (!srunning) snakeStart(); });
