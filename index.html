@@ -39,6 +39,25 @@ canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
 #wmsg{margin:6px 0 0}#wmsg:empty{display:none}
 .row{margin:10px 0;padding:12px 16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff22;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
 .row button{width:48%;margin:8px 1% 0;padding:10px;border:0;border-radius:12px;color:#fff;font:800 16px Cairo,sans-serif}
+/* الصفحة الرئيسية أصغر */
+h2{font-size:22px;margin:4px 0 12px}
+.item{padding:11px;gap:12px;border-radius:18px;font-size:18px;box-shadow:0 5px 0 #2b2375,0 10px 18px #0008}
+.item[style]{margin-top:12px!important;margin-bottom:0!important}
+#games .item + .item{margin-top:12px!important}
+.item svg{width:50px;height:50px;border-radius:12px}
+.item span{font-size:18px}.item small{font-size:12px}
+#icon{width:48px;height:48px;border-radius:12px;margin-bottom:12px}
+#icon svg{width:30px;height:30px}
+/* اللعبة على كبر الشاشة مع زر رجوع */
+body.play{padding:56px 6px 8px}
+body.play h2{display:none}
+body.play .page{max-width:none}
+body.play #back{position:fixed;top:8px;right:8px;width:auto;margin:0;padding:8px 18px;z-index:5}
+body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75))}
+body.play .page p{font-size:13px;margin:6px 0}
+body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)/2))}
+body.play #grid button{padding:0;font-size:14px;border-radius:8px}
+body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
 </style>
 </head>
 <body>
@@ -107,7 +126,6 @@ canvas{box-shadow:0 0 28px #7b4dff88,0 18px 40px #000a}
 <button id="back" class="btn" onclick="show('games')" hidden>⬅ رجوع</button>
 
 <script>
-if (window.Telegram) Telegram.WebApp.expand();
 const $ = id => document.getElementById(id);
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
@@ -116,6 +134,10 @@ function show(id){
   $(id).classList.add("on");
   $("back").hidden = id === "games";
   running = false; stopCar(); stopBalloon();
+  document.body.classList.toggle("play", id !== "games");
+  window.scrollTo(0, 0);
+  if (id !== "games") window.Telegram?.WebApp?.expand();
+  scrollTo(0, 0);
   if (id === "balloon") balloonInfo();
   if (id === "hunt") huntInfo();
   if (id === "games") loadWallet();
