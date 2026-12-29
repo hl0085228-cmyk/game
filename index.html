@@ -61,13 +61,14 @@ body.play #grid button{padding:0;font-size:14px;border-radius:8px}
 body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
 #adview{position:fixed;inset:0;z-index:20;background:#05040f;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}
 #adview[hidden]{display:none}
+#adclose{position:absolute;top:12px;left:12px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px;cursor:pointer}
+#adview #adopen{width:auto;align-self:center;margin:0;padding:6px 18px;font-size:14px}
 #admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 #again{position:fixed;left:8px;right:8px;bottom:6px;z-index:6;max-width:420px;margin:auto}
 #again[hidden]{display:none}
 #again small{display:block;font-size:11px;opacity:.85}
-#again .btn{margin:4px 0 0;padding:11px}
-body.play{padding-bottom:84px}
+body.play{padding-bottom:36px}
 body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
 body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
 /* طابع ذهبي فاخر */
@@ -149,7 +150,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 </div>
 
 <div id="balloon" class="page">
-  <h3 id="bleft">...</h3>
   <div id="bstage"><div id="bshape"></div></div>
   <div class="amount"><b id="bval">0.00 USDT</b></div>
   <p id="bmsg"></p>
@@ -190,12 +190,11 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <div id="admedia"></div>
   <button id="adopen" class="btn"></button>
   <button id="adclaim" class="btn" disabled></button>
-  <button id="adclose" class="btn">إغلاق بدون مكافأة</button>
+  <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
 
 <div id="again" hidden>
   <small>يمكنك اللعب مرة واحدة كل يوم، للتخطي يجب مشاهدة إعلان</small>
-  <button id="againbtn" class="btn" onclick="playAgain()" hidden>📺 شاهد الإعلان للعب مرة أخرى</button>
 </div>
 
 <button id="back" class="btn" onclick="show('games')" hidden>⬅ رجوع</button>
@@ -209,9 +208,9 @@ function show(id){
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
   $("back").hidden = id === "games";
-  running = false; stopCar(); stopBalloon(); wantsAd = false;
+  running = false; stopCar(); stopBalloon();
   document.body.classList.toggle("play", id !== "games");
-  $("again").hidden = id === "games" || id === "panel"; offerAgain(false);
+  $("again").hidden = id === "games" || id === "panel";
   window.scrollTo(0, 0);
   if (id !== "games") window.Telegram?.WebApp?.expand();
   scrollTo(0, 0);
@@ -330,7 +329,6 @@ function bset(value, shape){
 }
 async function balloonInfo(){
   bset(0, "🎈"); $("bmsg").textContent = ""; $("bbtn").textContent = "ابدأ"; $("bbtn").disabled = false;
-  $("bleft").textContent = "محاولة مجانية يومياً، ثم بالإعلان";
 }
 function inflate(){
   if (!bid) return;
@@ -342,7 +340,7 @@ function inflate(){
 }
 function balloonEnd(d){
   stopBalloon();
-  offerAgain(true);
+ 
   d.burst ? tone(70, 0.3, "sawtooth", 0.4) : winSound();
   bset(d.burst ? 0 : d.value*10, d.burst ? "💥" : "🎈");
   $("bmsg").textContent = d.burst ? "انفجرت! لم تربح هذه الجولة، ورصيدك كما هو" : d.won ? "✅ ربحت " + money(d.won) : d.value ? "بلغت حد الربح اليومي" : "جمعت مبكراً، لا ربح";
@@ -378,31 +376,31 @@ async function balloonTap(){
   try {
     const d = await play("/balloon/start");
     if (!$("balloon").classList.contains("on")) return;
-    wantsAd = false; offerAgain(false);
+   
     bid = d.id; bstart = performance.now();
     $("bbtn").textContent = "اجمع"; $("bbtn").disabled = false;
     inflate(); balloonCheck();
   } catch (e) {
     $("bmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")";
     $("bbtn").disabled = false;
-    if (e.locked) offerAgain(true);
   } finally { bbusy = false; }
 }
 
 let hbusy = false;
 function huntPaint(d){
   $("hleft").textContent = "الحفرات المتبقية: " + d.left;
-  offerAgain(d.over);
+ 
   $("grid").replaceChildren();
   for (let i=0; i<50; i++) {
     const b = document.createElement("button"), dug = d.dug.includes(i);
     b.textContent = d.treasure === i ? "💰" : dug ? "✖" : i+1;
     if (dug) b.className = "dug";
-    b.disabled = dug || d.over;
-    b.onclick = () => huntDig(i);
+    b.disabled = dug && !d.over;
+    b.onclick = () => d.over ? huntNew() : huntDig(i);
     $("grid").append(b);
   }
   $("hmsg").textContent = d.found ? (d.won === 0 ? "🎉 وجدت الكنز، لكنك بلغت حد الربح اليومي" : "🎉 وجدت الكنز" + (d.won ? " وربحت " + money(d.won) : "")) : d.over ? "انتهت الحفرات" : "اختر مربعاً للبحث عن الكنز";
+  if (d.over) $("hmsg").textContent += " — المس أي مربع للعب من جديد";
 }
 async function huntInfo(){
   $("grid").replaceChildren(); $("hmsg").textContent = "";
@@ -425,25 +423,15 @@ async function huntNew(){
   if (hbusy) return;
   hbusy = true;
   try { huntPaint(await play("/hunt/new")); }
-  catch (e) { $("hmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")"; offerAgain(true); }
+  catch (e) { $("hmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")"; }
   hbusy = false;
 }
 
 // ضع هنا رقم BlockID من لوحة Adsgram (نوع Reward)
 const ADS_BLOCK = "";
-let ads = null, adBusy = false, wantsAd = false;
-function offerAgain(on){ $("againbtn").hidden = !on; }
-function playAgain(){
-  offerAgain(false); wantsAd = true;
-  const page = document.querySelector(".page.on").id;
-  if (page === "zig") c.dispatchEvent(new PointerEvent("pointerdown"));
-  if (page === "car") cv.dispatchEvent(new PointerEvent("pointerdown"));
-  if (page === "balloon") balloonTap();
-  if (page === "hunt") huntNew();
-}
+let ads = null, adBusy = false;
 async function watchAd(){
-  const asked = wantsAd; wantsAd = false;
-  if (!asked && !confirm("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟")) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
+  if (!confirm("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟")) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
   let own;
   try { own = await api("/house/get"); }
   catch (e) { throw new Error(e.message === "403" ? "بلغت حد الإعلانات اليومي" : "تعذر تحميل الإعلان"); }
@@ -475,16 +463,16 @@ function showOwnAd({ad, view, seconds}){
     if (video) m.play().catch(() => { m.muted = true; m.play().catch(() => {}); });
     $("adopen").textContent = ad.label;
     $("adopen").onclick = () => openLink(ad.link);
-    $("adclose").onclick = () => fail("أغلقت الإعلان قبل نهايته");
+    $("adclose").onclick = () => { fail("أغلقت الإعلان قبل نهايته"); show("games"); };
     $("adclaim").disabled = true;
-    $("adclaim").textContent = (video ? "يمكنك التخطي بعد " : "انتظر ") + left;
+    $("adclaim").textContent = "ابدأ اللعب (" + left + ")";
     timer = setInterval(() => {
       // لا يُحسب الوقت إلا والصفحة ظاهرة والفيديو يتقدم فعلاً
       if (document.hidden || (video && (m.paused || m.currentTime === seen))) return;
       if (video) seen = m.currentTime;
-      if (--left > 0) { $("adclaim").textContent = (video ? "يمكنك التخطي بعد " : "انتظر ") + left; return; }
+      if (--left > 0) { $("adclaim").textContent = "ابدأ اللعب (" + left + ")"; return; }
       clearInterval(timer);
-      $("adclaim").disabled = false; $("adclaim").textContent = video ? "تخطي ⏭ واحصل على المحاولة" : "احصل على المحاولة";
+      $("adclaim").disabled = false; $("adclaim").textContent = "ابدأ اللعب";
     }, 1000);
     $("adclaim").onclick = async () => {
       $("adclaim").disabled = true;
@@ -652,7 +640,6 @@ async function finish(){
   else try { const d = await api("/finish", {id, taps}); draw(d.won ? "✅ ربحت " + money(d.won) : d.capped ? "بلغت حد الربح اليومي" : "لم تصل إلى 100\nالمس للإعادة"); }
   catch (e) { draw("لم تُحتسب (" + e.message + ")"); }
   busy = false;
-  if ($("zig").classList.contains("on")) offerAgain(true);
 }
 c.addEventListener("pointerdown", async () => {
   if (running) { st.dir = -st.dir; taps.push(st.n); tone(330, 0.04); return; }
@@ -661,12 +648,12 @@ c.addEventListener("pointerdown", async () => {
   let d;
   try { d = await play("/start", {game:"zig"}); why = ""; }
   catch (e) {
-    if (e.locked) { busy = false; draw(e.message); offerAgain(true); return; }
+    if (e.locked) { busy = false; draw(e.message); return; }
     d = {id:null, seed:Date.now()|0}; why = e.message;
   }
   if (!$("zig").classList.contains("on")) { busy = false; return; }
   id = d.id; st = newGame(d.seed); taps = [];
-  wantsAd = false; offerAgain(false);
+ 
   running = true; acc = 0; last = performance.now();
   requestAnimationFrame(loop);
   busy = false;
@@ -789,7 +776,6 @@ async function endCar(){
     paint(!won ? "انتهت! المس للإعادة" : d.won ? "🏆 ربحت " + money(d.won) : "بلغت حد الربح اليومي");
   } catch (e) { paint("لم تُحتسب (" + e.message + ")"); }
   cbusy = false;
-  if ($("car").classList.contains("on")) offerAgain(true);
 }
 cv.addEventListener("pointerdown", async e => {
   if (driving) {
@@ -806,12 +792,12 @@ cv.addEventListener("pointerdown", async e => {
   let d;
   try { d = await play("/start", {game:"car"}); cwhy = ""; }
   catch (e) {
-    if (e.locked) { cbusy = false; paint(e.message); offerAgain(true); return; }
+    if (e.locked) { cbusy = false; paint(e.message); return; }
     d = {id:null, seed:Date.now()|0}; cwhy = e.message;
   }
   if (!$("car").classList.contains("on")) { cbusy = false; return; }
   cid = d.id; cs = newCar(d.seed); moves = [];
-  wantsAd = false; offerAgain(false);
+ 
   driving = true; cacc = 0; clast = performance.now();
   engine = beep(55, 0, "sawtooth", 0.05);
   requestAnimationFrame(drive);
