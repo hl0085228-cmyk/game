@@ -66,6 +66,7 @@ body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 #admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
 #admedia iframe{width:100%;height:60vh;border:0;border-radius:16px}
 #hstart[hidden]{display:none}
+#promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
 body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
@@ -103,6 +104,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 <div id="games" class="page on">
   <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button id="panelbtn" class="btn" onclick="show('panel')" hidden>⚙️ لوحة التحكم</button>
+  <button id="promobtn" onclick="show('promo')">📢 ترويج إعلاني</button>
   <button id="icon" aria-label="المحفظة" aria-expanded="false" onclick="this.setAttribute('aria-expanded', !($('wallet').hidden = !$('wallet').hidden))"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="#e9eef7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 13v23a4 4 0 0 0 4 4h28V17H12a4 4 0 0 1 0-8h24v8"/><path d="M40 24H30a4.500 4.500 0 0 0 0 9h10"/><circle cx="31" cy="28.500" r="1"/></svg></button>
   <div id="wallet" hidden>
     <button aria-label="إغلاق المحفظة" onclick="$('wallet').hidden = $('form').hidden = true; $('icon').setAttribute('aria-expanded', false); scrollTo(0, 0)" style="position:absolute;z-index:10;top:10px;left:10px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px">✕</button>
@@ -166,6 +168,15 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
     <p id="hmsg"></p>
 </div>
 
+<div id="promo" class="page">
+  <h3>📢 ترويج إعلاني</h3>
+  <p>كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك. يظهر إعلانك بعد الموافقة عليه.</p>
+  <p>رصيدك: <b id="pbal">...</b></p>
+  <div id="pform"></div>
+  <h3>إعلاناتي</h3>
+  <div id="plist"></div>
+</div>
+
 <div id="panel" class="page">
   <h3>طلبات السحب</h3>
   <button class="btn" onclick="loadWallet()">🔄 تحديث القائمة</button>
@@ -178,13 +189,17 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
   <p id="bamsg"></p>
   <h3>لوحة الإعلانات</h3>
+  <div id="adform">
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
   <label class="btn" style="display:block"><span id="apick">🖼 اختيار صورة</span><input id="afile" type="file" accept="image/*" hidden></label>
   <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
   <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
   <input id="alink" aria-label="رابط الفتح">
+  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
+  <p id="acost" hidden>التكلفة: 0.10 USDT</p>
   <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
   <p id="amsg"></p>
+  </div>
   <div id="alist"></div>
 </div>
 
@@ -202,6 +217,7 @@ const $ = id => document.getElementById(id);
 const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
+let promo = false;
 function show(id){
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
@@ -213,6 +229,14 @@ function show(id){
   scrollTo(0, 0);
   if (id === "balloon") balloonInfo();
   if (id === "hunt") huntInfo();
+  if (id === "panel" || id === "promo") {
+    promo = id === "promo";
+    if (promo) $("pform").append($("adform")); else $("alist").before($("adform"));
+    $("aviews").hidden = $("acost").hidden = !promo;
+    $("asave").textContent = promo ? "نشر الإعلان" : "إضافة الإعلان";
+    $("amsg").textContent = "";
+  }
+  if (id === "promo") myAds();
   if (id === "panel") { listAds(); loadWallet(); }
   if (id === "games") loadWallet();
   if (id === "car") { cs = newCar(1); paint(); }
@@ -512,7 +536,19 @@ async function listAds(){
     const d = await api("/admin/list");
     $("alist").replaceChildren();
     for (const a of d.ads) {
-      const box = row($("alist"), (a.type === "video" ? "🎬 فيديو" : "🖼 صورة") + " — زر: " + a.label + "\n" + a.link + "\n");
+      const box = row($("alist"), (a.type === "video" ? "🎬 فيديو" : "🖼 صورة") + " — زر: " + a.label + "\n" + a.link + "\n" + (a.uid ? "👤 " + a.uid + " — 👁 " + a.views + " من " + a.target + (a.status === "pending" ? " — ⏳ بانتظار موافقتك" : "") + "\n" : ""));
+      if (a.status === "pending") {
+        const view = document.createElement(a.type === "image" ? "img" : "a");
+        if (a.type === "image") { view.src = a.media; view.style.maxWidth = "100%"; }
+        else { view.textContent = "▶ معاينة الفيديو"; view.href = a.media; view.onclick = e => { e.preventDefault(); openLink(a.media); }; }
+        const ok = document.createElement("button");
+        ok.textContent = "موافقة"; ok.style.background = "#1f9d55";
+        ok.onclick = async () => {
+          try { await api("/admin/approve", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذرت الموافقة (" + e.message + ")"; }
+          listAds();
+        };
+        box.append(view, ok);
+      }
       const del = document.createElement("button");
       del.textContent = "حذف"; del.style.background = "#d64545";
       del.onclick = async () => {
@@ -566,6 +602,27 @@ $("atype").onchange = () => { $("afile").value = ""; $("amedia").value = ""; adF
 $("afile").onchange = $("alabel").onchange = adForm;
 adForm();
 
+$("aviews").oninput = () => $("acost").textContent = "التكلفة: " + money(Math.floor(Number($("aviews").value) / 10));
+async function myAds(){
+  try {
+    const d = await api("/promo/list");
+    $("pbal").textContent = money(d.points);
+    $("plist").replaceChildren();
+    for (const a of d.ads) {
+      const state = a.status === "pending" ? "⏳ بانتظار الموافقة" : a.views >= a.target ? "✅ اكتمل" : "🟢 يعمل";
+      const box = row($("plist"), (a.type === "video" ? "🎬 فيديو" : "🖼 صورة") + " — " + state + "\n👁 المشاهدات: " + a.views + " من " + a.target + "\n" + a.link + "\n");
+      const del = document.createElement("button");
+      del.textContent = "حذف"; del.style.background = "#d64545";
+      del.onclick = async () => {
+        if (!confirm("حذف الإعلان وإرجاع قيمة المشاهدات المتبقية؟")) return;
+        try { await api("/promo/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
+        myAds();
+      };
+      box.append(del);
+    }
+    if (!d.ads.length) row($("plist"), "لا توجد إعلانات");
+  } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
+}
 async function uploadVideo(file){
   const CHUNK = 300000, vid = crypto.randomUUID(), count = Math.ceil(file.size / CHUNK);
   for (let i=0; i<count; i++) {
@@ -575,7 +632,7 @@ async function uploadVideo(file){
       f.onload = () => res(f.result.split(",")[1]); f.onerror = rej;
       f.readAsDataURL(file.slice(i*CHUNK, (i+1)*CHUNK));
     });
-    await api("/admin/chunk", {vid, i, size:file.size, data});
+    await api(promo ? "/promo/chunk" : "/admin/chunk", {vid, i, size:file.size, data});
   }
   return API + "/media/" + vid;
 }
@@ -593,14 +650,17 @@ async function saveAd(){
   if (!/^https:\/\/\S+$/.test(open)) { $("amsg").textContent = label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"; return; }
   if (type === "image" ? !file : !link && !file) { $("amsg").textContent = type === "image" ? "اختر صورة" : "اختر فيديو أو ضع رابطه"; return; }
   if (type === "video" && file && !link && file.size > 10000000) { $("amsg").textContent = "الفيديو أكبر من 10 ميغابايت"; return; }
+  const views = Number($("aviews").value);
+  if (promo && !(Number.isInteger(views) && views >= 100 && views <= 100000 && views % 100 === 0)) { $("amsg").textContent = "عدد المشاهدات من 100 إلى 100000 بمضاعفات 100"; return; }
+  if (promo && !confirm("سيُخصم " + money(views / 10) + " من محفظتك. موافق؟")) return;
   $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
   try {
     const media = type === "image" ? await shrink(file) : link || await uploadVideo(file);
-    await api("/admin/add", {type, media, link:open, label});
-    $("amsg").textContent = "✅ تمت إضافة الإعلان";
+    await api(promo ? "/promo/add" : "/admin/add", {type, media, link:open, label, views});
+    $("amsg").textContent = promo ? "✅ أُرسل إعلانك للمراجعة" : "✅ تمت إضافة الإعلان";
     $("afile").value = ""; $("amedia").value = ""; $("alink").value = ""; adForm();
-    listAds();
-  } catch (e) { $("amsg").textContent = e.message === "400" ? "تأكد من الوسائط وأن الروابط تبدأ بـ https://" : "تعذر الحفظ (" + e.message + ")"; }
+    if (promo) myAds(); else listAds();
+  } catch (e) { $("amsg").textContent = e.message === "409" ? "رصيدك لا يكفي" : e.message === "400" ? "تأكد من الوسائط وأن الروابط تبدأ بـ https://" : "تعذر الحفظ (" + e.message + ")"; }
   $("asave").disabled = false;
 }
 
