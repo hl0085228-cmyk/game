@@ -537,7 +537,16 @@ async function watchAd(game){
   try { await ads.show(); } catch (e) { throw new Error("لم يكتمل الإعلان"); }
 }
 const SOCIAL = /^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i;
-function videoLink(){ return ($("amedia").value.match(/https:\/\/\S+/) || [$("amedia").value.trim()])[0]; }
+// يأخذ الرابط ويحذف منه ذيل التتبع الطويل الذي يرفضه الخادم
+function videoLink(){
+  const raw = ($("amedia").value.match(/https:\/\/[^\s\u200e\u200f\u2066-\u2069]+/) || [$("amedia").value.trim()])[0];
+  try {
+    const u = new URL(raw), host = u.hostname;
+    if (/tiktok\.com$/.test(host) && /\/video\//.test(u.pathname) || /instagram\.com$/.test(host) || /facebook\.com$/.test(host) && /\/(reel|videos)\//.test(u.pathname))
+      return u.origin + u.pathname;
+  } catch (e) {}
+  return raw;
+}
 // رابط لا يمكن تشغيله داخل التطبيق (مثل الروابط المختصرة): زر يفتحه في تطبيقه
 function linkCard(url){
   const b = document.createElement("button");
