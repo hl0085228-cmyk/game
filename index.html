@@ -191,7 +191,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 <div id="adview" hidden>
   <b>إعلان</b>
   <div id="admedia"></div>
-  <button id="adclaim" class="btn" disabled></button>
+  <button id="adopen" class="btn"></button>
   <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
 
@@ -484,23 +484,22 @@ function showOwnAd({ad, view, seconds}){
     $("admedia").replaceChildren(m);
     $("adview").hidden = false;
     if (video) m.play().catch(() => { m.muted = true; m.play().catch(() => {}); });
-    // زر واحد: الضغطة الأولى تفتح الرابط، والثانية تبدأ اللعب
-    const go = "ابدأ اللعب • " + (ad.label === "اتصال" ? "اتصل الآن" : ad.label);
-    let visited = false;
-    $("adclose").onclick = () => { fail("أغلقت الإعلان قبل نهايته"); show("games"); };
-    $("adclaim").disabled = true;
-    $("adclaim").textContent = "ابدأ اللعب (" + left + ")";
+    $("adopen").textContent = ad.label === "اتصال" ? "اتصل الآن" : ad.label;
+    $("adopen").onclick = () => openLink(ad.link);
+    // العدّاد داخل الدائرة، وعند انتهائه تصبح ✕ والضغط عليها يبدأ اللعب
+    $("adclose").disabled = true;
+    $("adclose").textContent = left;
+    $("adclose").setAttribute("aria-label", "انتظر انتهاء العداد");
     timer = setInterval(() => {
       // لا يُحسب الوقت إلا والصفحة ظاهرة والفيديو يتقدم فعلاً
       if (document.hidden || (video && (m.paused || m.currentTime === seen))) return;
       if (video) seen = m.currentTime;
-      if (--left > 0) { $("adclaim").textContent = "ابدأ اللعب (" + left + ")"; return; }
+      if (--left > 0) { $("adclose").textContent = left; return; }
       clearInterval(timer);
-      $("adclaim").disabled = false; $("adclaim").textContent = go;
+      $("adclose").disabled = false; $("adclose").textContent = "✕"; $("adclose").setAttribute("aria-label", "إغلاق الإعلان وبدء اللعب");
     }, 1000);
-    $("adclaim").onclick = async () => {
-      if (!visited) { visited = true; $("adclaim").textContent = "ابدأ اللعب"; openLink(ad.link); return; }
-      $("adclaim").disabled = true;
+    $("adclose").onclick = async () => {
+      $("adclose").disabled = true;
       try { await api("/house/done", {view}); close(); resolve(); }
       catch (e) { fail("تعذر تأكيد الإعلان"); }
     };
