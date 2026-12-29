@@ -65,10 +65,7 @@ body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 #adview #adopen{width:auto;align-self:center;margin:0;padding:6px 18px;font-size:14px}
 #admedia img,#admedia video{max-width:100%;max-height:60vh;border-radius:16px}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
-#again{position:fixed;left:8px;right:8px;bottom:6px;z-index:6;max-width:420px;margin:auto}
-#again[hidden]{display:none}
-#again small{display:block;font-size:11px;opacity:.85}
-body.play{padding-bottom:36px}
+body.play{padding-bottom:8px}
 body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
 body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
 /* طابع ذهبي فاخر */
@@ -94,15 +91,18 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   clip-path:polygon(50% 0,60% 30%,93% 15%,72% 45%,100% 62%,66% 64%,75% 100%,50% 74%,25% 98%,33% 64%,0 66%,28% 45%,6% 17%,40% 31%);box-shadow:none}
 #bshape.pop::after{display:none}
 .amount b{text-shadow:0 0 18px #ffcb4577}
+#wallet{position:relative}
 </style>
 </head>
 <body>
 <h2>اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
+  <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button id="panelbtn" class="btn" onclick="show('panel')" hidden>⚙️ لوحة التحكم</button>
   <button id="icon" aria-label="المحفظة" aria-expanded="false" onclick="this.setAttribute('aria-expanded', !($('wallet').hidden = !$('wallet').hidden))"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="#e9eef7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 13v23a4 4 0 0 0 4 4h28V17H12a4 4 0 0 1 0-8h24v8"/><path d="M40 24H30a4.500 4.500 0 0 0 0 9h10"/><circle cx="31" cy="28.500" r="1"/></svg></button>
   <div id="wallet" hidden>
+    <button aria-label="إغلاق المحفظة" onclick="$('wallet').hidden = $('form').hidden = true; $('icon').setAttribute('aria-expanded', false); scrollTo(0, 0)" style="position:absolute;top:10px;left:10px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px">✕</button>
     <small>رصيدك القابل للسحب</small>
     <div class="amount"><b id="bal">...</b></div>
     <small>الأيدي: <span id="uid">—</span></small>
@@ -146,7 +146,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 
 <div id="zig" class="page">
   <canvas id="c" width="360" height="480"></canvas>
-  <p>المس الشاشة لتغيير الاتجاه</p>
+  <p>المس يمين أو يسار الشاشة لتوجيه الكرة</p>
 </div>
 
 <div id="balloon" class="page">
@@ -193,10 +193,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
   <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
 
-<div id="again" hidden>
-  <small>يمكنك اللعب مرة واحدة كل يوم، للتخطي يجب مشاهدة إعلان</small>
-</div>
-
 <button id="back" class="btn" onclick="show('games')" hidden>⬅ رجوع</button>
 
 <script>
@@ -210,7 +206,6 @@ function show(id){
   $("back").hidden = id === "games";
   running = false; stopCar(); stopBalloon();
   document.body.classList.toggle("play", id !== "games");
-  $("again").hidden = id === "games" || id === "panel";
   window.scrollTo(0, 0);
   if (id !== "games") window.Telegram?.WebApp?.expand();
   scrollTo(0, 0);
@@ -618,6 +613,11 @@ function draw(msg){
   g.fillStyle = "#000b"; g.beginPath(); g.roundRect(120,12,120,40,20); g.fill();
   g.strokeStyle = "#ffcb45"; g.lineWidth = 2; g.stroke();
   g.fillStyle = "#ffe08a"; g.fillText("🪙 " + st.coins*5, 180, 40);
+  // سهما الاتجاه: لمس النصف الأيمن أو الأيسر
+  for (const [x, d] of [[44,-1],[316,1]]) {
+    g.fillStyle = "#000a"; g.beginPath(); g.arc(x,446,26,0,7); g.fill();
+    g.fillStyle = "#ffcb45"; g.beginPath(); g.moveTo(x+d*15,446); g.lineTo(x-d*9,431); g.lineTo(x-d*9,461); g.closePath(); g.fill();
+  }
   if (!running) (msg || "المس للبدء").split("\n").forEach((line,i) => {
     g.fillStyle = "#000b"; g.beginPath(); g.roundRect(30,214+i*42,300,38,19); g.fill();
     g.fillStyle = "#ffe08a"; g.fillText(line, 180, 241+i*42);
@@ -641,8 +641,13 @@ async function finish(){
   catch (e) { draw("لم تُحتسب (" + e.message + ")"); }
   busy = false;
 }
-c.addEventListener("pointerdown", async () => {
-  if (running) { st.dir = -st.dir; taps.push(st.n); tone(330, 0.04); return; }
+c.addEventListener("pointerdown", async e => {
+  if (running) {
+    const box = c.getBoundingClientRect();
+    const d = e.clientX - box.left > box.width/2 ? 1 : -1;
+    if (d !== st.dir) { st.dir = d; taps.push(st.n); tone(330, 0.04); }
+    return;
+  }
   if (busy) return;
   busy = true;
   let d;
@@ -752,6 +757,11 @@ function paint(msg){
   k.fillStyle = "#ffe08a"; k.font = "800 20px Cairo,sans-serif"; k.textAlign = "center";
   const left = Math.ceil((WIN-cs.n)/60);
   k.fillText("❤".repeat(Math.max(cs.lives,0)) + "   " + Math.floor(left/60) + ":" + String(left%60).padStart(2,"0"), 180, 38);
+  // سهما الانتقال: لمس النصف الأيمن أو الأيسر من الطريق
+  for (const [x, d] of [[44,-1],[316,1]]) {
+    k.fillStyle = "#000a"; k.beginPath(); k.arc(x,446,26,0,7); k.fill();
+    k.fillStyle = "#ffcb45"; k.beginPath(); k.moveTo(x+d*15,446); k.lineTo(x-d*9,431); k.lineTo(x-d*9,461); k.closePath(); k.fill();
+  }
   if (!driving) {
     k.fillStyle = "#000b"; k.beginPath(); k.roundRect(30,212,300,46,23); k.fill();
     k.fillStyle = "#ffe08a"; k.fillText(msg || "المس للبدء", 180, 242);
