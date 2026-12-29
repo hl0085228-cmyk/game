@@ -191,7 +191,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 <div id="adview" hidden>
   <b>إعلان</b>
   <div id="admedia"></div>
-  <button id="adopen" class="btn"></button>
   <button id="adclaim" class="btn" disabled></button>
   <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
@@ -485,8 +484,9 @@ function showOwnAd({ad, view, seconds}){
     $("admedia").replaceChildren(m);
     $("adview").hidden = false;
     if (video) m.play().catch(() => { m.muted = true; m.play().catch(() => {}); });
-    $("adopen").textContent = ad.label === "اتصال" ? "اتصل الآن" : ad.label;
-    $("adopen").onclick = () => openLink(ad.link);
+    // زر واحد: الضغطة الأولى تفتح الرابط، والثانية تبدأ اللعب
+    const go = "ابدأ اللعب • " + (ad.label === "اتصال" ? "اتصل الآن" : ad.label);
+    let visited = false;
     $("adclose").onclick = () => { fail("أغلقت الإعلان قبل نهايته"); show("games"); };
     $("adclaim").disabled = true;
     $("adclaim").textContent = "ابدأ اللعب (" + left + ")";
@@ -496,9 +496,10 @@ function showOwnAd({ad, view, seconds}){
       if (video) seen = m.currentTime;
       if (--left > 0) { $("adclaim").textContent = "ابدأ اللعب (" + left + ")"; return; }
       clearInterval(timer);
-      $("adclaim").disabled = false; $("adclaim").textContent = "ابدأ اللعب";
+      $("adclaim").disabled = false; $("adclaim").textContent = go;
     }, 1000);
     $("adclaim").onclick = async () => {
+      if (!visited) { visited = true; $("adclaim").textContent = "ابدأ اللعب"; openLink(ad.link); return; }
       $("adclaim").disabled = true;
       try { await api("/house/done", {view}); close(); resolve(); }
       catch (e) { fail("تعذر تأكيد الإعلان"); }
