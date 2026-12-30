@@ -54,11 +54,11 @@ body.play{padding:56px 6px 8px}
 body.play h2{display:none}
 body.play .page{max-width:none}
 body.play #back{position:fixed;top:8px;right:8px;width:auto;margin:0;padding:8px 18px;z-index:5}
-body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75)))}
+body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,max(230px,calc((var(--vh,100vh) - 110px)*0.75)))}
 body.play .page p{font-size:13px;margin:6px 0}
-body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)/2))}
+body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--vh,100vh) - 190px)/2))}
 body.play #grid button{padding:0;font-size:14px;border-radius:8px}
-body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
+body.play #bstage{height:calc(var(--vh,100vh) - 320px);min-height:240px}
 #adview{position:fixed;inset:0;z-index:20;background:#05040f;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}
 #adview[hidden]{display:none}
 #adclose{position:absolute;top:12px;left:12px;width:40px;height:40px;border:1px solid #ffffff66;border-radius:50%;background:#000a;color:#fff;font-size:20px;cursor:pointer}
@@ -78,11 +78,11 @@ body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 .money b{display:inline-block;margin-inline-start:8px;color:#ffd766;font-size:16px;direction:ltr}
 #pcheck{font-weight:700;margin:6px 0}
 #promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
-body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
+body.play #hunt #grid{width:min(100%,calc(var(--vh,100vh) - 270px))}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
-body.play canvas{width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75)))}
-body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
+body.play canvas{width:min(100%,max(230px,calc((var(--vh,100vh) - 190px)*0.75)))}
+body.play #grid{width:min(100%,calc((var(--vh,100vh) - 250px)/2))}
 /* طابع ذهبي فاخر */
 body{background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 45%,#050409 100%) fixed #050409}
 h2{background:linear-gradient(180deg,#fff6cf,#ffcb45 55%,#a96d00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000)}
@@ -128,7 +128,7 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 #pstage{position:relative;height:260px;overflow:hidden;border:2px solid #ffd766;border-radius:28px;background:linear-gradient(#0b0820,#2a3f8f)}
 #ptrail{position:absolute;inset:0;width:100%;height:100%}
 #pship{position:absolute;font-size:52px;line-height:1;transform:translate(-55%,50%) rotate(-18deg);filter:drop-shadow(0 0 10px #ffcb45aa)}
-body.play #pstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);min-height:240px}
+body.play #pstage{height:calc(var(--vh,100vh) - 320px);min-height:240px}
 #adview #adopen{display:inline-block;padding:11px 34px;border:1.5px solid #ffd766;border-radius:40px;background:linear-gradient(135deg,#7b2ff7,#1fb6d9);color:#fff;font:800 17px Cairo,sans-serif;text-shadow:0 1px 3px #0008;box-shadow:0 0 18px #7b4dffaa,inset 0 1px 0 #fff6;animation:adpulse 1.8s ease-in-out infinite}
 @keyframes adpulse{50%{transform:scale(1.06);box-shadow:0 0 30px #1fb6d9cc,inset 0 1px 0 #fff6}}
 #spad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:8px auto;direction:ltr}
@@ -137,7 +137,7 @@ body.play #pstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 #spad [data-d="3"]{grid-area:2/1}
 #spad [data-d="1"]{grid-area:2/3}
 #spad [data-d="2"]{grid-area:3/2}
-body.play #sc{width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 280px)*0.75)))}
+body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
 /* أزرار بدء اللعب: شفافة بإطار ذهبي متوهج */
 #bbtn,#pbtn,#hstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;text-shadow:0 0 10px #ffcb45aa;box-shadow:0 0 18px #ffcb4566,inset 0 0 14px #ffcb4533;animation:startglow 2s ease-in-out infinite}
 #bbtn:active,#pbtn:active,#hstart:active{background:#ffcb4540}
@@ -751,16 +751,16 @@ function draw(msg){
     g.fillStyle = "#ffe08a"; g.fillText(line, 180, 241+i*42);
   });
 }
-// التطبيق مصغّر أو مخفي: تتوقف اللعبة، وتكمل بعد ثانية ونصف من العودة
-let awayAt = -1e9;
-function away(now){
-  const tg = window.Telegram?.WebApp;
-  if (document.hidden || tg?.isActive === false || innerHeight < 350 || (tg?.viewportStableHeight > 0 && tg.viewportStableHeight < 350)) awayAt = now;
-  return now - awayAt < 1500;
+// التطبيق مصغّر أو مخفي: تتوقف اللعبة، وتكمل فور العودة
+function away(){
+  return document.hidden || window.Telegram?.WebApp?.isActive === false || innerHeight < 350;
 }
+// ارتفاع الشاشة المفتوحة فقط، فلا يتغير حجم اللعبة عند التصغير
+function fitHeight(){ if (innerHeight >= 350) document.documentElement.style.setProperty("--vh", innerHeight + "px"); }
+addEventListener("resize", fitHeight); fitHeight();
 function loop(t){
   if (!running) return;
-  if (away(t)) { last = t; return requestAnimationFrame(loop); }
+  if (away()) { last = t; return requestAnimationFrame(loop); }
   acc += Math.min(t - last, 100); last = t;
   const coins = st.coins;
   while (acc >= 1000/60 && !st.over) { tick(st); acc -= 1000/60; }
@@ -838,6 +838,28 @@ function beep(freq, time, type="sine", vol=0.15){
   if (time) o.stop(now + time + 0.2);
   return o;
 }
+// محرك السيارة: نغمتان منخفضتان بمرشح ناعم ونبض خفيف، وتعلو النغمة مع السرعة
+function carEngine(){
+  const gain = audio.createGain(), filter = audio.createBiquadFilter(), now = audio.currentTime;
+  filter.type = "lowpass"; filter.frequency.value = 650;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.035, now + 0.4);
+  filter.connect(gain).connect(audio.destination);
+  const oscs = [["sawtooth",1],["square",1.5]].map(([type,n]) => {
+    const o = audio.createOscillator();
+    o.type = type; o.frequency.value = 95*n; o.connect(filter); o.start();
+    return [o, n];
+  });
+  const pulse = audio.createOscillator(), depth = audio.createGain();
+  pulse.frequency.value = 22; depth.gain.value = 0.008;
+  pulse.connect(depth).connect(gain.gain); pulse.start();
+  return {
+    speed(n){ const up = Math.min(1, n/27000); oscs.forEach(([o,m]) => o.frequency.setTargetAtTime((95 + 60*up)*m, audio.currentTime, 0.2)); },
+    stop(){ const end = audio.currentTime; gain.gain.cancelScheduledValues(end); gain.gain.setTargetAtTime(0.0001, end, 0.05); [pulse, ...oscs.map(x => x[0])].forEach(o => o.stop(end + 0.3)); }
+  };
+}
+// إيقاف كل الأصوات عند إخفاء التطبيق
+document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
 function stopCar(){ driving = false; if (engine) { engine.stop(); engine = null; } }
 function shine(x0, x1, stops){
   const g = k.createLinearGradient(x0, 0, x1, 0);
@@ -916,7 +938,9 @@ function paint(msg){
 }
 function drive(t){
   if (!driving) return;
-  if (away(t)) { clast = t; return requestAnimationFrame(drive); }
+  if (away()) { clast = t; if (engine) { engine.stop(); engine = null; } return requestAnimationFrame(drive); }
+  if (!engine && audio) engine = carEngine();
+  if (engine) engine.speed(cs.n);
   cacc += Math.min(t-clast, 100); clast = t;
   const lives = cs.lives;
   while (cacc >= 1000/60 && !cs.over) { carTick(cs); cacc -= 1000/60; }
@@ -957,7 +981,7 @@ cv.addEventListener("pointerdown", async e => {
   cid = d.id; cs = newCar(d.seed); moves = [];
  
   driving = true; cacc = 0; clast = performance.now();
-  engine = beep(55, 0, "sawtooth", 0.05);
+  engine = carEngine();
   requestAnimationFrame(drive);
   cbusy = false;
 });
@@ -1033,7 +1057,7 @@ function snakeStep(){
 }
 function snakeLoop(now){
   if (!srunning) return;
-  if (away(now)) { slast = now; stimer = requestAnimationFrame(snakeLoop); return; }
+  if (away()) { slast = now; stimer = requestAnimationFrame(snakeLoop); return; }
   sacc += Math.min(now - slast, SSTEP); slast = now;
   if (sacc >= SSTEP) {
     sacc -= SSTEP;
