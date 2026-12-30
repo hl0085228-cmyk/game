@@ -54,7 +54,7 @@ body.play{padding:56px 6px 8px}
 body.play h2{display:none}
 body.play .page{max-width:none}
 body.play #back{position:fixed;top:8px;right:8px;width:auto;margin:0;padding:8px 18px;z-index:5}
-body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75))}
+body.play canvas{display:block;margin:auto;max-width:none;height:auto;width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 110px)*0.75)))}
 body.play .page p{font-size:13px;margin:6px 0}
 body.play #grid{margin:auto;gap:6px;width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)/2))}
 body.play #grid button{padding:0;font-size:14px;border-radius:8px}
@@ -81,7 +81,7 @@ body.play #bstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 body.play #hunt #grid{width:min(100%,calc(var(--tg-viewport-stable-height,100vh) - 270px))}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
-body.play canvas{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75))}
+body.play canvas{width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 190px)*0.75)))}
 body.play #grid{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 250px)/2))}
 /* طابع ذهبي فاخر */
 body{background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0,#120c2c 45%,#050409 100%) fixed #050409}
@@ -137,7 +137,7 @@ body.play #pstage{height:calc(var(--tg-viewport-stable-height,100vh) - 320px);mi
 #spad [data-d="3"]{grid-area:2/1}
 #spad [data-d="1"]{grid-area:2/3}
 #spad [data-d="2"]{grid-area:3/2}
-body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280px)*0.75))}
+body.play #sc{width:min(100%,max(230px,calc((var(--tg-viewport-stable-height,100vh) - 280px)*0.75)))}
 /* أزرار بدء اللعب: شفافة بإطار ذهبي متوهج */
 #bbtn,#pbtn,#hstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;text-shadow:0 0 10px #ffcb45aa;box-shadow:0 0 18px #ffcb4566,inset 0 0 14px #ffcb4533;animation:startglow 2s ease-in-out infinite}
 #bbtn:active,#pbtn:active,#hstart:active{background:#ffcb4540}
@@ -751,8 +751,16 @@ function draw(msg){
     g.fillStyle = "#ffe08a"; g.fillText(line, 180, 241+i*42);
   });
 }
+// التطبيق مصغّر أو مخفي: تتوقف اللعبة، وتكمل بعد ثانية ونصف من العودة
+let awayAt = -1e9;
+function away(now){
+  const tg = window.Telegram?.WebApp;
+  if (document.hidden || tg?.isActive === false || innerHeight < 350 || (tg?.viewportStableHeight > 0 && tg.viewportStableHeight < 350)) awayAt = now;
+  return now - awayAt < 1500;
+}
 function loop(t){
   if (!running) return;
+  if (away(t)) { last = t; return requestAnimationFrame(loop); }
   acc += Math.min(t - last, 100); last = t;
   const coins = st.coins;
   while (acc >= 1000/60 && !st.over) { tick(st); acc -= 1000/60; }
@@ -908,6 +916,7 @@ function paint(msg){
 }
 function drive(t){
   if (!driving) return;
+  if (away(t)) { clast = t; return requestAnimationFrame(drive); }
   cacc += Math.min(t-clast, 100); clast = t;
   const lives = cs.lives;
   while (cacc >= 1000/60 && !cs.over) { carTick(cs); cacc -= 1000/60; }
@@ -1024,6 +1033,7 @@ function snakeStep(){
 }
 function snakeLoop(now){
   if (!srunning) return;
+  if (away(now)) { slast = now; stimer = requestAnimationFrame(snakeLoop); return; }
   sacc += Math.min(now - slast, SSTEP); slast = now;
   if (sacc >= SSTEP) {
     sacc -= SSTEP;
