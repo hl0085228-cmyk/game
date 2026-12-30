@@ -143,6 +143,15 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
 #bbtn:active,#pbtn:active,#hstart:active{background:#ffcb4540}
 #hstart[hidden]{display:none}
 @keyframes startglow{50%{box-shadow:0 0 32px #ffcb45aa,inset 0 0 22px #ffcb4555}}
+#qtime{height:10px;border-radius:8px;background:#ffffff18;overflow:hidden;margin:8px 0}
+#qbar{height:100%;width:100%;background:linear-gradient(90deg,#ff3b6b,#ffcb45);transition:width .1s linear}
+#qtext{font-size:19px;font-weight:700;text-align:center;line-height:1.7}
+#qopts{display:grid;gap:10px;margin:10px 0}
+#qopts button{padding:13px;border:1.5px solid #ffd766;border-radius:16px;background:#ffffff0a;color:#fff;font:700 17px Cairo,sans-serif}
+#qopts button.good{background:#1f9d55;border-color:#6ee7a0}
+#qopts button.bad{background:#d64545;border-color:#ff9a9a}
+#qstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;box-shadow:0 0 18px #ffcb4566}
+#qstart[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -162,6 +171,10 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
   <button class="item" style="margin-top:22px" onclick="show('snake')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 58h30V40H24V22h28" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="22" r="8" fill="#4ade80"/><circle cx="59" cy="19" r="2" fill="#000"/><circle cx="62" cy="54" r="5" fill="#ff8fa3"/></svg>
     <span>لعبة الحية<small>كل 100 دودة واربح 0.05 USDT</small></span>
+  </button>
+  <button class="item" style="margin-top:22px" onclick="show('quiz')">
+    <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="#7b4dff" stroke="#ffd766" stroke-width="3"/><path d="M42 12L22 42h13l-3 22 22-32H40z" fill="#ffcb45"/></svg>
+    <span>أسئلة السرعة<small>10 أسئلة صحيحة واربح 0.05 USDT</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('balloon')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="38" cy="30" rx="20" ry="23" fill="#ff5a5f"/><path d="M38 53l-5 6h10zM38 59q-8 6 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>
@@ -196,6 +209,15 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
     <button data-d="1" aria-label="يمين">▶</button>
   </div>
   <p>اسحب أو استعمل الأسهم. كل 100 دودة دون أن تصطدم بنفسك</p>
+</div>
+
+<div id="quiz" class="page">
+  <div id="qtime"><div id="qbar"></div></div>
+  <p id="qnum"></p>
+  <div id="qtext" class="row">10 أسئلة، ولكل سؤال 8 ثوانٍ. أي خطأ ينهي الجولة.</div>
+  <div id="qopts"></div>
+  <p id="qmsg"></p>
+  <button id="qstart" class="btn" onclick="quizStart()">ابدأ</button>
 </div>
 
 <div id="balloon" class="page">
@@ -280,13 +302,14 @@ function show(id){
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
   $("back").hidden = id === "games";
-  running = false; stopCar(); stopBalloon(); stopPlane(); stopSnake();
+  running = false; stopCar(); stopBalloon(); stopPlane(); stopSnake(); stopQuiz();
   document.body.classList.toggle("play", id !== "games");
   scrollTo(0, 0);
   if (id !== "games") window.Telegram?.WebApp?.expand();
   if (id === "balloon") balloonInfo();
   if (id === "hunt") huntInfo();
   if (id === "plane") planeReset();
+  if (id === "quiz") quizReset();
   if (id === "snake") { sn = newSnake(1); snakeDraw(); }
   if (id === "car") { cs = newCar(1); paint(); }
   if (id === "zig") { reset(); draw(); }
@@ -673,7 +696,7 @@ async function play(path, data){
   if (adBusy) throw locked("انتظر قليلاً");
   adBusy = true;
   try {
-    try { await watchAd(path.startsWith("/hunt") ? "hunt" : path.startsWith("/balloon") ? "balloon" : path.startsWith("/plane") ? "plane" : data.game); } catch (e) { throw locked(e.message); }
+    try { await watchAd(path.startsWith("/hunt") ? "hunt" : path.startsWith("/balloon") ? "balloon" : path.startsWith("/plane") ? "plane" : path.startsWith("/quiz") ? "quiz" : data.game); } catch (e) { throw locked(e.message); }
     for (let i=0; i<6; i++) {
       await new Promise(done => setTimeout(done, 1500));
       try { return await api(path, data); }
@@ -1110,6 +1133,66 @@ sv.addEventListener("pointermove", e => {
 });
 sv.addEventListener("pointerup", () => sfrom = null);
 document.querySelectorAll("#spad button").forEach(b => b.addEventListener("pointerdown", () => snakeTurn(Number(b.dataset.d))));
+
+// أسئلة السرعة: الأسئلة والأجوبة في الخادم
+let qz = null, qtimer = 0, qbusy = false;
+function stopQuiz(){ qz = null; clearInterval(qtimer); }
+function quizReset(){
+  $("qnum").textContent = ""; $("qmsg").textContent = ""; $("qopts").replaceChildren();
+  $("qbar").style.width = "100%";
+  $("qtext").textContent = "10 أسئلة، ولكل سؤال 8 ثوانٍ. أي خطأ ينهي الجولة.";
+  $("qstart").hidden = false; $("qstart").disabled = false; $("qstart").textContent = "ابدأ";
+}
+function quizShow(q){
+  qz.n = q.n; qz.locked = false; qz.end = Date.now() + q.ms;
+  $("qnum").textContent = "السؤال " + q.n + " من " + q.total;
+  $("qtext").textContent = q.q;
+  $("qopts").replaceChildren(...q.options.map((text, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.onclick = () => quizAnswer(i);
+    return b;
+  }));
+  clearInterval(qtimer);
+  qtimer = setInterval(() => {
+    const left = Math.max(0, qz.end - Date.now());
+    $("qbar").style.width = (left / q.ms * 100) + "%";
+    if (!left) quizAnswer(-1);
+  }, 100);
+}
+function quizEnd(text){
+  stopQuiz();
+  $("qmsg").textContent = text;
+  $("qstart").hidden = false; $("qstart").disabled = false; $("qstart").textContent = "العب مرة أخرى";
+}
+async function quizAnswer(choice){
+  const game = qz;
+  if (!game || game.locked) return;
+  game.locked = true; clearInterval(qtimer);
+  const buttons = [...$("qopts").children];
+  buttons.forEach(b => b.disabled = true);
+  let d;
+  try { d = await api("/quiz/answer", {id:game.id, n:game.n, choice}); }
+  catch (e) { if (qz === game) quizEnd("تعذر الاتصال (" + e.message + ")"); return; }
+  if (qz !== game) return;
+  buttons[d.right]?.classList.add("good");
+  if (!d.ok) buttons[choice]?.classList.add("bad");
+  if (!d.ok) { loseSound(); return quizEnd((d.late || choice < 0 ? "⏰ انتهى الوقت" : "❌ جواب خاطئ") + " — أجبت " + d.score + " من 10"); }
+  tone(880, 0.1, "sine", 0.18);
+  if (d.finished) { winSound(); return quizEnd(d.won ? "✅ ربحت " + money(d.won) : "أحسنت! بلغت حد الربح اليومي"); }
+  setTimeout(() => { if (qz === game) quizShow(d.next); }, 600);
+}
+async function quizStart(){
+  if (qz || qbusy) return;
+  qbusy = true; $("qstart").disabled = true; $("qmsg").textContent = "";
+  try {
+    const d = await play("/quiz/start");
+    if (!$("quiz").classList.contains("on")) return;
+    qz = {id:d.id}; $("qstart").hidden = true; quizShow(d);
+  } catch (e) {
+    $("qmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")";
+    $("qstart").disabled = false;
+  } finally { qbusy = false; }
+}
 
 // لوحة التحكم: للمدير فقط
 const promo = false;
