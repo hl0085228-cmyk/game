@@ -146,10 +146,19 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
 #qtime{height:10px;border-radius:8px;background:#ffffff18;overflow:hidden;margin:8px 0}
 #qbar{height:100%;width:100%;background:linear-gradient(90deg,#ff3b6b,#ffcb45);transition:width .1s linear}
 #qtext{font-size:19px;font-weight:700;text-align:center;line-height:1.7}
-#qopts{display:grid;gap:10px;margin:10px 0}
-#qopts button{padding:13px;border:1.5px solid #ffd766;border-radius:16px;background:#ffffff0a;color:#fff;font:700 17px Cairo,sans-serif}
-#qopts button.good{background:#1f9d55;border-color:#6ee7a0}
-#qopts button.bad{background:#d64545;border-color:#ff9a9a}
+#qopts{display:grid;gap:12px;margin:12px 0}
+#qopts button{position:relative;padding:15px;border:1.5px solid #ffffff3d;border-radius:22px;background:linear-gradient(135deg,#ffffff14,#7b4dff1f);color:#fff;font:700 17px Cairo,sans-serif;box-shadow:inset 0 1px 0 #ffffff33,0 6px 18px #0006,0 0 14px #7b4dff40;backdrop-filter:blur(6px);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,2.2,.5,1),background .2s,border-color .2s,box-shadow .2s,opacity .25s;animation:qin .3s ease-out backwards}
+#qopts button:nth-child(2){animation-delay:.05s}
+#qopts button:nth-child(3){animation-delay:.1s}
+#qopts button:nth-child(4){animation-delay:.15s}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}}
+#qopts button:active:not(:disabled),#qopts button.pick{transform:scale(.95);border-color:#ffd766;background:#ffcb4530;box-shadow:0 0 24px #ffcb4588}
+#qopts button:disabled{opacity:.45}
+#qopts button.pick,#qopts button.good,#qopts button.bad{opacity:1}
+#qopts button.good{background:#22c55e55;border-color:#6ee7a0;box-shadow:0 0 26px #22c55eaa;animation:qpop .4s}
+#qopts button.bad{background:#ef444455;border-color:#ff9a9a;box-shadow:0 0 26px #ef4444aa;animation:qshake .35s}
+@keyframes qpop{50%{transform:scale(1.05)}}
+@keyframes qshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #qstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;box-shadow:0 0 18px #ffcb4566}
 #qstart[hidden]{display:none}
 </style>
@@ -1137,6 +1146,13 @@ document.querySelectorAll("#spad button").forEach(b => b.addEventListener("point
 // أسئلة السرعة: الأسئلة والأجوبة في الخادم
 let qz = null, qtimer = 0, qbusy = false;
 function stopQuiz(){ qz = null; clearInterval(qtimer); }
+// رنين جرس ناعم: النغمة مع ثُمانيتها وتلاشٍ طويل
+function chime(notes, vol){
+  notes.forEach((f,i) => {
+    tone(f, 0.35, "sine", vol, i*90);
+    tone(f*2, 0.2, "sine", vol*0.3, i*90);
+  });
+}
 function quizReset(){
   $("qnum").textContent = ""; $("qmsg").textContent = ""; $("qopts").replaceChildren();
   $("qbar").style.width = "100%";
@@ -1145,7 +1161,7 @@ function quizReset(){
 }
 function quizShow(q){
   qz.n = q.n; qz.locked = false; qz.end = Date.now() + q.ms;
-  $("qnum").textContent = "السؤال " + q.n + " من " + q.total;
+  $("qnum").textContent = "السؤال " + q.n + " من " + q.total + (["  🟢 سهل","  🟡 متوسط","  🔴 صعب"][q.level] || "");
   $("qtext").textContent = q.q;
   $("qopts").replaceChildren(...q.options.map((text, i) => {
     const b = document.createElement("button");
@@ -1170,15 +1186,18 @@ async function quizAnswer(choice){
   game.locked = true; clearInterval(qtimer);
   const buttons = [...$("qopts").children];
   buttons.forEach(b => b.disabled = true);
+  buttons[choice]?.classList.add("pick"); // استجابة فورية قبل رد الخادم
+  if (choice >= 0) { chime([660], 0.07); navigator.vibrate?.(15); }
   let d;
   try { d = await api("/quiz/answer", {id:game.id, n:game.n, choice}); }
   catch (e) { if (qz === game) quizEnd("تعذر الاتصال (" + e.message + ")"); return; }
   if (qz !== game) return;
+  buttons[choice]?.classList.remove("pick");
   buttons[d.right]?.classList.add("good");
   if (!d.ok) buttons[choice]?.classList.add("bad");
-  if (!d.ok) { loseSound(); return quizEnd((d.late || choice < 0 ? "⏰ انتهى الوقت" : "❌ جواب خاطئ") + " — أجبت " + d.score + " من 10"); }
-  tone(880, 0.1, "sine", 0.18);
-  if (d.finished) { winSound(); return quizEnd(d.won ? "✅ ربحت " + money(d.won) : "أحسنت! بلغت حد الربح اليومي"); }
+  if (!d.ok) { chime([392,294], 0.14); return quizEnd((d.late || choice < 0 ? "⏰ انتهى الوقت" : "❌ جواب خاطئ") + " — أجبت " + d.score + " من 10"); }
+  chime([784,1047], 0.14);
+  if (d.finished) { setTimeout(() => chime([523,659,784,1047,1319], 0.16), 300); return quizEnd(d.won ? "✅ ربحت " + money(d.won) : "أحسنت! بلغت حد الربح اليومي"); }
   setTimeout(() => { if (qz === game) quizShow(d.next); }, 600);
 }
 async function quizStart(){
