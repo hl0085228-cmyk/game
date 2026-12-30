@@ -153,33 +153,33 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280p
   <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button class="item" style="margin-bottom:22px" onclick="show('zig')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 68L52 50 24 32 50 12" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="12" r="9" fill="#ffcb45"/></svg>
-    <span>كرة الزگزاك<small>اجمع 100 واربح 0.05 USDT</small></span>
+    <span>كرة الزگزاك<small>اجمع 100 واربح 0.05 TON</small></span>
   </button>
   <button class="item" onclick="show('car')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="23" y="10" width="30" height="56" rx="10" fill="#ffcb45"/><rect x="28" y="24" width="20" height="14" rx="3" fill="#221a4d"/></svg>
-    <span>سباق السيارات<small>اصمد واربح 0.05 USDT</small></span>
+    <span>سباق السيارات<small>اصمد واربح 0.05 TON</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('snake')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 58h30V40H24V22h28" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="22" r="8" fill="#4ade80"/><circle cx="59" cy="19" r="2" fill="#000"/><circle cx="62" cy="54" r="5" fill="#ff8fa3"/></svg>
-    <span>لعبة الحية<small>كل 100 دودة واربح 0.05 USDT</small></span>
+    <span>لعبة الحية<small>كل 100 دودة واربح 0.05 TON</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('balloon')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="38" cy="30" rx="20" ry="23" fill="#ff5a5f"/><path d="M38 53l-5 6h10zM38 59q-8 6 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>
-    <span>البالونة<small>اجمع قبل أن تنفجر، حتى 0.05 USDT</small></span>
+    <span>البالونة<small>اجمع قبل أن تنفجر، حتى 0.05 TON</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('hunt')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 34q0-18 24-18t24 18z" fill="#b7791f"/><rect x="14" y="34" width="48" height="26" rx="4" fill="#8b5a14"/><rect x="32" y="30" width="12" height="16" rx="3" fill="#ffcb45"/></svg>
-    <span>البحث عن الكنز<small>جد الكنز واربح 0.05 USDT</small></span>
+    <span>البحث عن الكنز<small>جد الكنز واربح 0.05 TON</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('plane')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><text x="38" y="52" font-size="42" text-anchor="middle">✈️</text></svg>
-    <span>الطيارة<small>اقفز قبل السقوط، بحدود 0.05 USDT</small></span>
+    <span>الطيارة<small>اقفز قبل السقوط، بحدود 0.05 TON</small></span>
   </button>
 </div>
 
 <div id="car" class="page">
   <canvas id="cc" width="360" height="480"></canvas>
-  <p>المس يمين أو يسار الطريق للانتقال. اصمد 15 دقيقة لتربح 0.05 USDT</p>
+  <p>المس يمين أو يسار الطريق للانتقال. اصمد 15 دقيقة لتربح 0.05 TON</p>
 </div>
 
 <div id="zig" class="page">
@@ -200,14 +200,14 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280p
 
 <div id="balloon" class="page">
   <div id="bstage"><div id="bshape"></div></div>
-  <div class="amount"><b id="bval">0.00 USDT</b></div>
+  <div class="amount"><b id="bval">0.00 TON</b></div>
   <p id="bmsg"></p>
   <button id="bbtn" class="btn" onclick="balloonTap()">ابدأ</button>
 </div>
 
 <div id="plane" class="page">
   <div id="pstage"><svg id="ptrail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="parea" fill="#ff2a5a33"/><path id="pline" fill="none" stroke="#ff3b6b" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span id="pship"><svg viewBox="0 0 100 60" width="84" height="50" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#b87700"/></linearGradient></defs><path d="M12 30L4 10h10l16 17z" fill="#e3173f"/><path d="M8 32q2-8 24-8h40q22 1 24 9q-3 9-26 9H32Q10 41 8 32z" fill="url(#pg)"/><path d="M44 35L30 57h12l26-21z" fill="#e3173f"/><path d="M46 25L38 9h9l19 16z" fill="#a8062c"/><path d="M76 26q12 1 16 6H76z" fill="#1c3a6e"/><g fill="#1c3a6e"><circle cx="42" cy="31" r="2.6"/><circle cx="52" cy="31" r="2.6"/><circle cx="62" cy="31" r="2.6"/></g><ellipse cx="97" cy="33" rx="2" ry="13" fill="#fff" opacity=".6"/></svg></span></div>
-  <div class="amount"><b id="pval">0.00 USDT</b></div>
+  <div class="amount"><b id="pval">0.00 TON</b></div>
   <p id="pmsg"></p>
   <button id="pbtn" class="btn" onclick="planeTap()">ابدأ</button>
 </div>
@@ -228,7 +228,7 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280p
   </div>
   <div id="swallet" class="sec">
     <input id="buid" inputmode="numeric" placeholder="ID" aria-label="أيدي اللاعب">
-    <input id="bamount" inputmode="decimal" placeholder="0.00 USDT" aria-label="المبلغ بعملة USDT">
+    <input id="bamount" inputmode="decimal" placeholder="0.00 TON" aria-label="المبلغ بعملة TON">
     <button class="btn" onclick="balance(0)">🔍 عرض الرصيد</button>
     <button class="btn" style="background:#1f9d55;color:#fff" onclick="balance(1)">➕ إضافة رصيد</button>
     <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
@@ -246,7 +246,7 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280p
   <input id="alink" aria-label="رابط الفتح">
   <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
   <div id="costrow">
-  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 USDT</b></p></div>
+  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 TON</b></p></div>
   <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
@@ -273,7 +273,7 @@ body.play #sc{width:min(100%,calc((var(--tg-viewport-stable-height,100vh) - 280p
 
 <script>
 const $ = id => document.getElementById(id);
-const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
+const money = c => "\u2066" + (c/100).toFixed(2) + " TON\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 function show(id){
@@ -1122,7 +1122,7 @@ async function balance(sign){
   const amount = Math.round(100 * Number(digits($("bamount").value).replace(/[٫,]/, ".").replace("$", "")));
   const say = t => $("bamsg").textContent = t;
   if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
-  if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 USDT");
+  if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 TON");
   if (bsending) return;
   if (sign && !confirm((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟")) return;
   bsending = true;
