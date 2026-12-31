@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حقيبة الألعاب</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<script src="auth.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -161,10 +160,36 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
 @keyframes qshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #qstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;box-shadow:0 0 18px #ffcb4566}
 #qstart[hidden]{display:none}
+.tabs button{font-size:10.5px}
+#panel .row{white-space:pre-line}
+.tabs{flex-wrap:wrap}
+.tabs button:not(.x){flex:1 1 28%}
+.sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}
+.sitenav a,.sitenav button{padding:5px 11px;border:1px solid #ffd766;border-radius:20px;background:#ffcb4514;color:#ffe08a;font:700 12px Cairo,sans-serif;text-decoration:none;cursor:pointer}
+body.play .sitenav{display:none}
+#wallet .btn{background:transparent;border:1.5px solid #ffd766;color:#ffe08a;box-shadow:none}
+#wallet .btn[hidden]{display:none}
+#wallet #wclose{display:block;width:44px;height:44px;margin:8px auto;padding:0;border-radius:50%}
+#wallet #wclose[hidden]{display:none}
+#wallet h3{font-size:12px;margin:8px 0 4px;padding:2px 12px}
+#history .row{font-size:10px;line-height:1.5;margin:4px 0;padding:5px 8px;border-radius:10px}
+#copyid{margin-inline-start:6px;padding:1px 10px;border:1px solid #ffd766;border-radius:20px;background:#ffcb4514;color:#ffe08a;font:700 11px Cairo,sans-serif;box-shadow:0 0 8px #ffcb4555;cursor:pointer}
+#balrow{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin:6px 0}
+#balrow b{font-size:28px;color:#ffcb45;text-shadow:0 0 18px #ffcb4577}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:space-around;gap:4px;max-width:460px;margin:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#140d33ee;border:1px solid #ffd76644;border-bottom:0;border-radius:22px 22px 0 0;backdrop-filter:blur(10px)}
+.tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;border-radius:16px;background:none;color:#b9b3d9;font:700 11px Cairo,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.tabbar span{font-size:22px;line-height:1.2}
+.tabbar .on{background:#ffcb4522;color:#ffe08a;box-shadow:inset 0 0 0 1px #ffd766,0 0 14px #ffcb4555}
+.tabbar :active{transform:scale(.93)}
+body.play .tabbar{display:none}
+#profile .card{padding:20px 14px;border:1.5px solid #ffd76666;border-radius:28px;background:linear-gradient(135deg,#4b2fb055,#12506655)}
+#avatar{width:76px;height:76px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #ffd766;background:#ffcb4518;color:#ffe08a;font:800 34px Cairo,sans-serif;text-transform:uppercase}
+#profile p{margin:6px 0;overflow-wrap:anywhere}
+#profile .btn{display:block;box-sizing:border-box;width:100%;margin:12px 0;background:#ffffff0a;border:1.5px solid #ffd766;color:#ffe08a;box-shadow:none;text-decoration:none}
 </style>
 </head>
 <body>
-<h2>اختر لعبتك المفضلة</h2>
+<h2 id="title">اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
   <button id="gear" aria-label="لوحة التحكم" onclick="openPanel()" hidden>⚙️</button>
@@ -250,11 +275,54 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
     <p id="hmsg"></p>
 </div>
 
+<div id="walletpage" class="page">
+  <div id="wallet">
+    <div id="balrow"><span>رصيد حسابك :</span> <b id="bal">...</b></div>
+    <small>آيدي حسابك : <span id="uid" dir="ltr">—</span> <button id="copyid" type="button" onclick="copyId()">📋 نسخ</button></small>
+    <button id="wopen" class="btn" onclick="wform(true)">💸 سحب</button>
+    <button id="wclose" class="btn" aria-label="إغلاق السحب" onclick="wform(false)" hidden>✕</button>
+    <div id="form" hidden>
+      <p>السحب عبر USDT (شبكة TON)</p>
+      <input id="code" maxlength="64" placeholder="عنوان محفظتك USDT (شبكة TON)" aria-label="عنوان محفظة TON" autocomplete="off" spellcheck="false">
+      <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT" aria-label="المبلغ بعملة USDT">
+      <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
+    <div class="row"><small>📌 ملاحظات:
+• أعلى حد للسحب 1000 USDT
+• أقل حد للسحب 100 USDT
+• السحب مرة واحدة في الشهر</small></div>
+      <h3>سجل السحوبات</h3>
+      <div id="history"></div>
+    </div>
+    <p id="wmsg"></p>
+  </div>
+</div>
+
+<div id="promo" class="page">
+  <div class="row"><small>📌 ملاحظات:
+• كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
+• يظهر إعلانك بعد الموافقة عليه</small></div>
+  <p class="money">💰 رصيدك<b id="pbal">...</b></p>
+  <div id="pform"></div>
+  <h3>إعلاناتي</h3>
+  <div id="plist"></div>
+</div>
+
+<div id="profile" class="page">
+  <div class="card">
+    <div id="avatar">؟</div>
+    <p id="pmail" dir="ltr">—</p>
+    <p>آيدي حسابك : <b id="puid" dir="ltr">—</b></p>
+    <p>رصيد حسابك : <b id="pmoney">...</b></p>
+  </div>
+  <button type="button" class="btn" onclick="Auth.logout()">🚪 تسجيل الخروج</button>
+</div>
+
 <div id="panel" hidden>
   <div class="tabs">
     <button data-tab="swallet" onclick="tab('swallet')">💼 تحكم المحفظة</button>
     <button data-tab="sads" onclick="tab('sads')">📢 تحكم الحملات</button>
     <button data-tab="sreq" onclick="tab('sreq')">💸 طلبات السحب</button>
+    <button data-tab="susers" onclick="tab('susers')">👥 المستخدمين</button>
     <button class="x" aria-label="إغلاق" onclick="$('panel').hidden = true">✕</button>
   </div>
   <div id="swallet" class="sec">
@@ -286,11 +354,23 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
       <div id="alist"></div>
     </div>
   </div>
+  <div id="susers" class="sec" hidden>
+    <input id="usearch" type="search" placeholder="🔍 ابحث بالاسم أو المعرّف أو الأيدي" aria-label="بحث عن مستخدم">
+    <p id="ucount"></p>
+    <div id="ulist" class="scroll"></div>
+  </div>
   <div id="sreq" class="sec" hidden>
     <button class="btn" onclick="loadAdmin()">🔄 تحديث</button>
     <div id="admin" class="scroll"></div>
   </div>
 </div>
+
+<nav class="tabbar">
+  <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
+  <button type="button" data-nav="walletpage" onclick="show('walletpage')"><span>💼</span>المحفظة</button>
+  <button type="button" data-nav="promo" onclick="show('promo')"><span>📢</span>الحملة الإعلانية</button>
+  <button type="button" data-nav="profile" onclick="show('profile')"><span>👤</span>الملف الشخصي</button>
+</nav>
 
 <div id="adview" hidden>
   <b>إعلان</b>
@@ -310,11 +390,18 @@ const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 function show(id){
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
-  $("back").hidden = id === "games";
+  $("back").hidden = id in TABS;
+  if (id in TABS) {
+    $("title").textContent = TABS[id];
+    document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === id));
+    try { history.replaceState(null, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
+  }
   running = false; stopCar(); stopBalloon(); stopPlane(); stopSnake(); stopQuiz();
-  document.body.classList.toggle("play", id !== "games");
+  document.body.classList.toggle("play", !(id in TABS));
   scrollTo(0, 0);
-  if (id !== "games") window.Telegram?.WebApp?.expand();
+  if (id === "walletpage") loadWallet();
+  if (id === "promo") { placeAdForm(true); myAds(); }
+  if (id === "profile") loadProfile();
   if (id === "balloon") balloonInfo();
   if (id === "hunt") huntInfo();
   if (id === "plane") planeReset();
@@ -362,7 +449,8 @@ let why = "", st = newGame(1), taps = [], id = null, running = false, busy = fal
 
 async function api(path, data={}){
   const res = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({initData: Telegram.WebApp.initData, ...data})});
+    body: JSON.stringify({token: Auth.token, ...data})});
+  if (res.status === 401 && Auth.token) Auth.logout();
   if (!res.ok) throw new Error(res.status);
   return res.json();
 }
@@ -1213,8 +1301,92 @@ async function quizStart(){
   } finally { qbusy = false; }
 }
 
+// أقسام الشريط السفلي
+const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", profile:"👤 الملف الشخصي"};
+// نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
+function placeAdForm(user){
+  if (promo === user) return;
+  promo = user;
+  if (user) $("pform").append($("adform")); else $("alist").before($("adform"));
+  $("adform").hidden = !user;
+  $("aviews").hidden = $("acost").hidden = !user;
+  $("asave").textContent = user ? "نشر الإعلان" : "إضافة الإعلان";
+  $("amsg").textContent = ""; $("asave").disabled = false;
+}
+async function loadProfile(){
+  $("puid").textContent = Auth.uid || "—";
+  $("pmail").textContent = Auth.email || "—";
+  $("avatar").textContent = (Auth.email || "؟")[0];
+  try { $("pmoney").textContent = money((await api("/me")).points); }
+  catch (e) { $("pmoney").textContent = "—"; }
+}
+async function loadWallet(){
+  $("uid").textContent = Auth.uid || "—";
+  let d;
+  try { d = await api("/me"); }
+  catch (e) { $("bal").textContent = "—"; $("wmsg").textContent = "تعذر تحميل المحفظة (" + e.message + ")"; return; }
+  $("bal").textContent = money(d.points);
+  const names = {pending:"⏳ بانتظار الموافقة", approved:"✅ تمت الموافقة", rejected:"❌ مرفوض"};
+  $("history").replaceChildren();
+  for (const w of d.history)
+    row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
+  if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
+}
+async function copyId(){
+  const id = $("uid").textContent.trim();
+  if (!/^\d+$/.test(id)) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(id); ok = true; }
+  catch (e) {
+    // طريقة بديلة للمتصفحات التي تمنع الحافظة
+    const a = document.createElement("textarea");
+    a.value = id; document.body.append(a); a.select();
+    ok = document.execCommand("copy"); a.remove();
+  }
+  $("copyid").textContent = ok ? "✅ تم النسخ" : "تعذر النسخ";
+  setTimeout(() => $("copyid").textContent = "📋 نسخ", 1500);
+}
+function wform(open){ $("form").hidden = !open; $("wopen").hidden = open; $("wclose").hidden = !open; }
+async function withdraw(){
+  const code = $("code").value.trim();
+  const amount = Math.round(100 * Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[٫,]/, ".").replace("$", "")));
+  if (!/^[UE]Q[A-Za-z0-9_\-+\/]{46}$/.test(code) || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل عنوان TON صحيحاً ومبلغاً"; return; }
+  if (amount < 10000 || amount > 100000) { $("wmsg").textContent = "المبلغ يجب أن يكون من 100 إلى 1000 USDT"; return; }
+  $("sendw").disabled = true;
+  try {
+    await api("/withdraw", {code, amount});
+    wform(false); $("amount").value = "";
+    $("wmsg").textContent = "⏳ تم إرسال طلبك، بانتظار الموافقة على السحب";
+  } catch (e) {
+    $("wmsg").textContent = e.message === "429" ? "السحب مرة واحدة في الشهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")";
+  }
+  $("sendw").disabled = false;
+  loadWallet();
+}
+async function myAds(){
+  try {
+    const d = await api("/promo/list");
+    $("pbal").textContent = money(d.points);
+    pbalance = d.points; checkCost();
+    $("plist").replaceChildren();
+    for (const a of d.ads) {
+      const state = a.status === "pending" ? "⏳ بانتظار الموافقة" : a.views >= a.target ? "✅ اكتمل" : "🟢 يعمل";
+      const box = row($("plist"), state + "\n👁 المشاهدات: " + a.views + " من " + a.target + "\n" + a.link + "\n");
+      tags(box, a);
+      const del = document.createElement("button");
+      del.textContent = "حذف"; del.style.background = "#d64545";
+      del.onclick = async () => {
+        if (!confirm("حذف الإعلان وإرجاع قيمة المشاهدات المتبقية؟")) return;
+        try { await api("/promo/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
+        myAds();
+      };
+      if (a.status === "pending" && !d.admin) box.append(del);
+    }
+    if (!d.ads.length) row($("plist"), "لا توجد إعلانات");
+  } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
+}
 // لوحة التحكم: للمدير فقط
-const promo = false;
+let promo = false;
 async function loadAdmin(){
   let d;
   try { d = await api("/me"); } catch (e) { return; }
@@ -1233,11 +1405,37 @@ async function loadAdmin(){
   }
 }
 function tab(id){
+  if (id === "sads") placeAdForm(false);
   document.querySelectorAll(".sec").forEach(e => e.hidden = e.id !== id);
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
   if (id === "sads") listAds();
+  if (id === "susers") loadUsers();
   if (id === "sreq") loadAdmin();
 }
+let useq = 0, utimer = 0;
+async function loadUsers(){
+  const seq = ++useq;
+  let d;
+  try { d = await api("/admin/users", {q:$("usearch").value}); }
+  catch (e) { if (seq === useq) $("ucount").textContent = e.message === "404" ? "حدّث worker.js في Cloudflare" : "تعذر التحميل (" + e.message + ")"; return; }
+  if (seq !== useq) return; // نتيجة بحث قديم
+  $("ucount").textContent = d.total ? "عدد المستخدمين: " + d.total + (d.total > d.users.length ? " — يظهر أحدث " + d.users.length : "") : "لا يوجد مستخدم مطابق";
+  $("ulist").replaceChildren();
+  for (const u of d.users) {
+    const box = row($("ulist"), "👤 " + (u.name || "بدون اسم") + (u.username ? " (@" + u.username + ")" : "") + "\nالأيدي: " + u.uid + " — الرصيد: " + money(u.points));
+    const copy = document.createElement("button");
+    copy.textContent = "📋 نسخ الأيدي";
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(String(u.uid)); copy.textContent = "✅ تم النسخ"; }
+      catch (e) { copy.textContent = String(u.uid); }
+    };
+    const wallet = document.createElement("button");
+    wallet.textContent = "💼 المحفظة";
+    wallet.onclick = () => { tab("swallet"); $("buid").value = u.uid; balance(0); };
+    box.append(copy, wallet);
+  }
+}
+$("usearch").oninput = () => { clearTimeout(utimer); utimer = setTimeout(loadUsers, 350); };
 function openPanel(){ $("panel").hidden = false; tab("swallet"); }
 function row(parent, text){
   const d = document.createElement("div");
@@ -1425,6 +1623,9 @@ async function saveAd(){
 
 window.Telegram?.WebApp?.expand();
 loadAdmin();
+// فتح القسم المطلوب من الرابط
+if (location.hash.slice(1) in TABS) show(location.hash.slice(1));
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id in TABS) show(id); });
 </script>
 </body>
 </html>
