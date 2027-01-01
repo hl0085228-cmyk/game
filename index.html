@@ -122,7 +122,6 @@ body.play #bstage{height:calc(var(--vh,100vh) - 320px);min-height:240px}
 .money b{display:inline-block;margin-inline-start:8px;color:#ffd766;font-size:16px;direction:ltr}
 #pcheck{font-weight:700;margin:6px 0}
 #promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
-body.play #hunt #grid{width:min(100%,calc(var(--vh,100vh) - 270px))}
 #panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
 body.play canvas{width:min(100%,max(230px,calc((var(--vh,100vh) - 190px)*0.75)))}
@@ -261,7 +260,7 @@ html:not(.authed) body{padding-bottom:24px}
   <div class="card">
     <h2>ما هو Playzora؟</h2>
     <ul>
-      <li>🎮 <b>الألعاب:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، أسئلة السرعة، البالونة، البحث عن الكنز، والطيارة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
+      <li>🎮 <b>الألعاب:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، وأسئلة السرعة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
       <li>💼 <b>المحفظة:</b> تعرض مكافآتك بعملة USDT. السحب على شبكة TON من 100 إلى 1000 USDT مرة واحدة شهرياً، وبعد موافقة الإدارة. لا يطلب التطبيق أي إيداع أو رهان.</li>
       <li>📢 <b>الحملة الإعلانية:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (0.10 USDT لكل 100 مشاهدة).</li>
       <li>👤 <b>الملف الشخصي:</b> اسمك وصورتك وبريدك ورقم حسابك.</li>
@@ -302,18 +301,6 @@ html:not(.authed) body{padding-bottom:24px}
     <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="#7b4dff" stroke="#ffd766" stroke-width="3"/><path d="M42 12L22 42h13l-3 22 22-32H40z" fill="#ffcb45"/></svg>
     <span>أسئلة السرعة<small>10 أسئلة صحيحة واربح 0.05 USDT</small></span>
   </button>
-  <button class="item" style="margin-top:22px" onclick="show('balloon')">
-    <svg viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="38" cy="30" rx="20" ry="23" fill="#ff5a5f"/><path d="M38 53l-5 6h10zM38 59q-8 6 0 12" fill="none" stroke="#fff" stroke-width="3"/></svg>
-    <span>البالونة<small>اجمع قبل أن تنفجر، حتى 0.05 USDT</small></span>
-  </button>
-  <button class="item" style="margin-top:22px" onclick="show('hunt')">
-    <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 34q0-18 24-18t24 18z" fill="#b7791f"/><rect x="14" y="34" width="48" height="26" rx="4" fill="#8b5a14"/><rect x="32" y="30" width="12" height="16" rx="3" fill="#ffcb45"/></svg>
-    <span>البحث عن الكنز<small>جد الكنز واربح 0.05 USDT</small></span>
-  </button>
-  <button class="item" style="margin-top:22px" onclick="show('plane')">
-    <svg viewBox="0 0 76 76" aria-hidden="true"><text x="38" y="52" font-size="42" text-anchor="middle">✈️</text></svg>
-    <span>الطيارة<small>اقفز قبل السقوط، بحدود 0.05 USDT</small></span>
-  </button>
 </div>
 
 <div id="car" class="page">
@@ -344,27 +331,6 @@ html:not(.authed) body{padding-bottom:24px}
   <div id="qopts"></div>
   <p id="qmsg"></p>
   <button id="qstart" class="btn" onclick="quizStart()">ابدأ</button>
-</div>
-
-<div id="balloon" class="page">
-  <div id="bstage"><div id="bshape"></div></div>
-  <div class="amount"><b id="bval">0.00 USDT</b></div>
-  <p id="bmsg"></p>
-  <button id="bbtn" class="btn" onclick="balloonTap()">ابدأ</button>
-</div>
-
-<div id="plane" class="page">
-  <div id="pstage"><svg id="ptrail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="parea" fill="#ff2a5a33"/><path id="pline" fill="none" stroke="#ff3b6b" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span id="pship"><svg viewBox="0 0 100 60" width="84" height="50" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#b87700"/></linearGradient></defs><path d="M12 30L4 10h10l16 17z" fill="#e3173f"/><path d="M8 32q2-8 24-8h40q22 1 24 9q-3 9-26 9H32Q10 41 8 32z" fill="url(#pg)"/><path d="M44 35L30 57h12l26-21z" fill="#e3173f"/><path d="M46 25L38 9h9l19 16z" fill="#a8062c"/><path d="M76 26q12 1 16 6H76z" fill="#1c3a6e"/><g fill="#1c3a6e"><circle cx="42" cy="31" r="2.6"/><circle cx="52" cy="31" r="2.6"/><circle cx="62" cy="31" r="2.6"/></g><ellipse cx="97" cy="33" rx="2" ry="13" fill="#fff" opacity=".6"/></svg></span></div>
-  <div class="amount"><b id="pval">0.00 USDT</b></div>
-  <p id="pmsg"></p>
-  <button id="pbtn" class="btn" onclick="planeTap()">ابدأ</button>
-</div>
-
-<div id="hunt" class="page">
-  <h3 id="hleft">...</h3>
-  <div id="grid"></div>
-  <button id="hstart" class="btn" hidden>ابدأ اللعب</button>
-    <p id="hmsg"></p>
 </div>
 
 <div id="walletpage" class="page">
@@ -489,15 +455,12 @@ function show(id){
     document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === id));
     try { history.replaceState(null, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
   }
-  running = false; stopCar(); stopBalloon(); stopPlane(); stopSnake(); stopQuiz();
+  running = false; stopCar(); stopSnake(); stopQuiz();
   document.body.classList.toggle("play", !(id in TABS));
   scrollTo(0, 0);
   if (id === "walletpage") loadWallet();
   if (id === "promo") { placeAdForm(true); myAds(); }
   if (id === "profile") loadProfile();
-  if (id === "balloon") balloonInfo();
-  if (id === "hunt") huntInfo();
-  if (id === "plane") planeReset();
   if (id === "quiz") quizReset();
   if (id === "snake") { sn = newSnake(1); snakeDraw(); }
   if (id === "car") { cs = newCar(1); paint(); }
@@ -548,222 +511,6 @@ async function api(path, data={}){
   return res.json();
 }
 
-let bpumped = -1, bid = null, bstart = 0, bframe = 0, btimer = 0, bbusy = false;
-function stopBalloon(){ bid = null; cancelAnimationFrame(bframe); clearTimeout(btimer); }
-function bset(value, shape){
-  $("bval").textContent = money(Math.floor(value*5/100));
-  $("bshape").className = shape === "💥" ? "pop" : "";
-  $("bshape").style.transform = "scale(" + (1 + value/50) + ")";
-}
-async function balloonInfo(){
-  bset(0, "🎈"); $("bmsg").textContent = ""; $("bbtn").textContent = "ابدأ"; $("bbtn").disabled = false;
-}
-function inflate(){
-  if (!bid) return;
-  const value = Math.min(100, Math.floor((performance.now() - bstart) / 100));
-  bset(value, "🎈");
-  if (value % 5 === 0 && value !== bpumped) { bpumped = value; tone(200 + value*5, 0.05, "sine", 0.15); }
-  if (value >= 100) return balloonCollect();
-  bframe = requestAnimationFrame(inflate);
-}
-function balloonEnd(d){
-  stopBalloon();
- 
-  d.burst ? tone(70, 0.3, "sawtooth", 0.4) : winSound();
-  bset(d.burst ? 0 : d.value*20, d.burst ? "💥" : "🎈");
-  $("bmsg").textContent = d.burst ? "انفجرت! لم تربح هذه الجولة، ورصيدك كما هو" : d.won ? "✅ ربحت " + money(d.won) : d.value ? "بلغت حد الربح اليومي" : "جمعت مبكراً، لا ربح";
-  $("bbtn").textContent = "ابدأ من جديد"; $("bbtn").disabled = false;
-}
-async function balloonCheck(){
-  const mine = bid;
-  if (!mine) return;
-  try {
-    const d = await api("/balloon/check", {id:mine});
-    if (bid !== mine) return;
-    if (d.burst) return balloonEnd(d);
-  } catch (e) {}
-  if (bid === mine) btimer = setTimeout(balloonCheck, 500);
-}
-async function balloonCollect(){
-  const mine = bid;
-  if (!mine) return;
-  cancelAnimationFrame(bframe); clearTimeout(btimer); $("bbtn").disabled = true;
-  try {
-    const d = await api("/balloon/collect", {id:mine});
-    if (bid === mine) balloonEnd(d);
-  } catch (e) {
-    if (bid !== mine) return;
-    stopBalloon(); $("bmsg").textContent = "تعذر احتساب الجولة (" + e.message + ")";
-    $("bbtn").textContent = "ابدأ من جديد"; $("bbtn").disabled = false;
-  }
-}
-async function balloonTap(){
-  if (bid) return balloonCollect();
-  if (bbusy) return;
-  bbusy = true; $("bbtn").disabled = true; $("bmsg").textContent = ""; bset(0, "🎈");
-  try {
-    const d = await play("/balloon/start");
-    if (!$("balloon").classList.contains("on")) return;
-   
-    bid = d.id; bstart = performance.now();
-    $("bbtn").textContent = "اجمع"; $("bbtn").disabled = false;
-    inflate(); balloonCheck();
-  } catch (e) {
-    $("bmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")";
-    $("bbtn").disabled = false;
-  } finally { bbusy = false; }
-}
-
-let hbusy = false, hstarted = false;
-function huntPaint(d){
-  $("hleft").textContent = "المحاولات المتبقية: " + d.left;
- 
-  $("grid").replaceChildren();
-  for (let i=0; i<20; i++) {
-    const b = document.createElement("button"), dug = d.dug.includes(i);
-    b.textContent = d.treasure === i ? "💰" : dug ? "✖" : i+1;
-    if (dug) b.className = "dug";
-    b.disabled = !hstarted || d.over || dug;
-    b.onclick = () => huntDig(i);
-    $("grid").append(b);
-  }
-  $("hmsg").textContent = d.found ? (d.won === 0 ? "🎉 وجدت الكنز، لكنك بلغت حد الربح اليومي" : "🎉 وجدت الكنز" + (d.won ? " وربحت " + money(d.won) : "")) : d.over ? "انتهت اللعبة" : "اختر مربعاً للبحث عن الكنز";
-  const start = $("hstart");
-  start.hidden = hstarted && !d.over;
-  start.onclick = () => {
-    hstarted = true;
-    if (d.over) huntNew(); else huntPaint(d);
-  };
-  if (!hstarted && !d.over) $("hmsg").textContent = "اضغط ابدأ اللعب";
-}
-async function huntInfo(){
-  hstarted = false; $("hstart").hidden = true;
-  $("grid").replaceChildren(); $("hmsg").textContent = "";
-  try { huntPaint(await api("/hunt/info")); }
-  catch (e) { $("hmsg").textContent = "تعذر الاتصال (" + e.message + ")"; }
-}
-async function huntDig(cell){
-  if (hbusy) return;
-  hbusy = true;
-  tone(140, 0.12, "triangle", 0.3);
-  try {
-    const d = await play("/hunt/dig", {cell});
-    huntPaint(d);
-    if (d.found) winSound(); else if (d.over) loseSound();
-  }
-  catch (e) { $("hmsg").textContent = e.locked ? e.message : "تعذر الحفر (" + e.message + ")"; }
-  hbusy = false;
-}
-async function huntNew(){
-  if (hbusy) return;
-  hbusy = true;
-  try { huntPaint(await play("/hunt/new")); }
-  catch (e) { $("hmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")"; }
-  hbusy = false;
-}
-
-// لعبة الطيارة: لا رهان ولا خصم، ولحظة السقوط سرية في الخادم
-let pid = null, pstart = 0, pframe = 0, ptimer = 0, pbeat = -1, pbusy = false;
-function stopPlane(){ engineStop(); pid = null; cancelAnimationFrame(pframe); clearTimeout(ptimer); }
-function pset(value, crashed){
-  $("pval").textContent = money(Math.floor(value*5/100));
-  const x = 14 + value*0.7, y = 14 + value*0.62;
-  const s = $("pship");
-  s.style.left = x + "%";
-  s.style.bottom = y + "%";
-  // الخط خلف الطائرة
-  const curve = "M0 100Q" + (x*0.65) + " 100 " + x + " " + (100-y);
-  $("pline").setAttribute("d", curve);
-  $("parea").setAttribute("d", curve + "L" + x + " 100Z");
-}
-let pengine = null;
-// صوت المحرك: نغمتان ناعمتان ترتفعان مع ارتفاع الطائرة
-function engineStart(){
-  if (!audio) return;
-  const gain = audio.createGain(), filter = audio.createBiquadFilter(), now = audio.currentTime;
-  filter.type = "lowpass"; filter.frequency.value = 700;
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.05, now + 0.6);
-  filter.connect(gain).connect(audio.destination);
-  const oscs = [1, 1.508].map(k => {
-    const o = audio.createOscillator();
-    o.type = "sawtooth"; o.frequency.value = 90*k; o.connect(filter); o.start();
-    return [o, k];
-  });
-  pengine = {gain, filter, oscs};
-}
-function engineSet(value){
-  if (!pengine) return;
-  const now = audio.currentTime;
-  pengine.oscs.forEach(([o,k]) => o.frequency.setTargetAtTime((90 + value*1.8)*k, now, 0.1));
-  pengine.filter.frequency.setTargetAtTime(700 + value*12, now, 0.1);
-}
-function engineStop(){
-  if (!pengine) return;
-  const now = audio.currentTime;
-  pengine.gain.gain.cancelScheduledValues(now);
-  pengine.gain.gain.setTargetAtTime(0.0001, now, 0.08);
-  pengine.oscs.forEach(([o]) => o.stop(now + 0.5));
-  pengine = null;
-}
-function planeReset(){ pset(0); $("pmsg").textContent = ""; $("pbtn").textContent = "ابدأ"; $("pbtn").disabled = false; }
-function fly(){
-  if (!pid) return;
-  const value = Math.min(100, Math.floor((performance.now() - pstart) / 100));
-  pset(value);
-  engineSet(value);
-  const beat = Math.floor(value/20);
-  if (beat !== pbeat) { pbeat = beat; tone(523 + beat*130, 0.12, "sine", 0.14); }
-  if (value >= 100) return planeCollect();
-  pframe = requestAnimationFrame(fly);
-}
-function planeEnd(d){
-  stopPlane();
-  d.burst ? loseSound() : winSound();
-  if (d.burst) { $("pmsg").textContent = ""; $("pval").textContent = "💥"; }
-  $("pmsg").textContent = d.burst ? "سقطت الطائرة! لم تربح، ورصيدك كما هو" : d.won ? "✅ ربحت " + money(d.won) : d.value ? "بلغت حد الربح اليومي" : "قفزت مبكراً، لا ربح";
-  $("pbtn").textContent = "ابدأ من جديد"; $("pbtn").disabled = false;
-}
-async function planeCheck(){
-  const mine = pid;
-  if (!mine) return;
-  try {
-    const d = await api("/plane/check", {id:mine});
-    if (pid !== mine) return;
-    if (d.burst) return planeEnd(d);
-  } catch (e) {}
-  if (pid === mine) ptimer = setTimeout(planeCheck, 500);
-}
-async function planeCollect(){
-  const mine = pid;
-  if (!mine) return;
-  cancelAnimationFrame(pframe); clearTimeout(ptimer); $("pbtn").disabled = true;
-  try {
-    const d = await api("/plane/collect", {id:mine});
-    if (pid === mine) planeEnd(d);
-  } catch (e) {
-    if (pid !== mine) return;
-    stopPlane(); $("pmsg").textContent = "تعذر احتساب الجولة (" + e.message + ")";
-    $("pbtn").textContent = "ابدأ من جديد"; $("pbtn").disabled = false;
-  }
-}
-async function planeTap(){
-  if (pid) return planeCollect();
-  if (pbusy) return;
-  pbusy = true; $("pbtn").disabled = true; $("pmsg").textContent = ""; pset(0);
-  try {
-    const d = await play("/plane/start");
-    if (!$("plane").classList.contains("on")) return;
-    pid = d.id; pstart = performance.now(); pbeat = -1;
-    $("pbtn").textContent = "اقفز 🪂"; $("pbtn").disabled = false;
-    engineStart(); fly(); planeCheck();
-  } catch (e) {
-    $("pmsg").textContent = e.locked ? e.message : "تعذر الاتصال (" + e.message + ")";
-    $("pbtn").disabled = false;
-  } finally { pbusy = false; }
-}
-
-// ضع هنا رقم BlockID من لوحة Adsgram (نوع Reward)
 const ADS_BLOCK = "";
 let ads = null, adBusy = false;
 async function watchAd(game){
@@ -886,7 +633,7 @@ async function play(path, data){
   if (adBusy) throw locked("انتظر قليلاً");
   adBusy = true;
   try {
-    try { await watchAd(path.startsWith("/hunt") ? "hunt" : path.startsWith("/balloon") ? "balloon" : path.startsWith("/plane") ? "plane" : path.startsWith("/quiz") ? "quiz" : data.game); } catch (e) { throw locked(e.message); }
+    try { await watchAd(path.startsWith("/quiz") ? "quiz" : data.game); } catch (e) { throw locked(e.message); }
     for (let i=0; i<6; i++) {
       await new Promise(done => setTimeout(done, 1500));
       try { return await api(path, data); }
