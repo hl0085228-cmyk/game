@@ -122,7 +122,6 @@ body.play #bstage{height:calc(var(--vh,100vh) - 320px);min-height:240px}
 .money b{display:inline-block;margin-inline-start:8px;color:#ffd766;font-size:16px;direction:ltr}
 #pcheck{font-weight:700;margin:6px 0}
 #promobtn{float:left;height:48px;padding:0 12px;border:1px solid #ffd766;border-radius:12px;background:#ffcb4518;color:#ffd766;font:700 13px Cairo,sans-serif;box-shadow:0 0 14px #ffcb4555;cursor:pointer}
-#panel select{width:100%;padding:14px;margin:8px 0;border-radius:16px;border:0;font:500 17px Cairo,sans-serif}
 body.play{padding-bottom:8px}
 body.play canvas{width:min(100%,max(230px,calc((var(--vh,100vh) - 190px)*0.75)))}
 body.play #grid{width:min(100%,calc((var(--vh,100vh) - 250px)/2))}
@@ -150,9 +149,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 #bshape.pop::after{display:none}
 .amount b{text-shadow:0 0 18px #ffcb4577}
 #wallet{position:relative}
-#gear{position:fixed;top:10px;left:10px;z-index:6;width:42px;height:42px;border:1px solid #ffd766;border-radius:50%;background:#000a;color:#ffd766;font-size:22px}
-#gear[hidden],body.play #gear,#panel[hidden]{display:none}
-#panel{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;gap:8px;padding:10px;background:#0b0820;overflow:hidden}
 .tabs{display:flex;gap:6px}
 .tabs button{flex:1;padding:8px 4px;border:1px solid #ffd766;border-radius:10px;background:#ffcb4518;color:#ffe08a;font:800 12px Cairo,sans-serif}
 .tabs button.on{background:#ffcb45;color:#2a1900}
@@ -160,14 +156,6 @@ canvas{border:2px solid #ffd766;box-shadow:0 0 0 4px #3a2600,0 0 34px #ffcb4566,
 .sec{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 .sec[hidden]{display:none}
 .scroll{flex:1;min-height:0;overflow-y:auto}
-#panel .row{margin:4px 0;padding:5px 8px;border-radius:10px;font-size:11px;line-height:1.5}
-#panel .row button{padding:3px;margin-top:4px;font-size:11px;border-radius:8px}
-#panel .row img{max-height:70px;display:block}
-#panel .tag{font-size:10px;padding:0 8px}
-#panel .btn{padding:8px;margin:0;font-size:13px}
-#panel input{padding:9px;margin:0;font-size:13px}
-#panel select{padding:8px;margin:4px 0;font-size:13px}
-#panel #adform[hidden]{display:none}
 #pstage{position:relative;height:260px;overflow:hidden;border:2px solid #ffd766;border-radius:28px;background:linear-gradient(#0b0820,#2a3f8f)}
 #ptrail{position:absolute;inset:0;width:100%;height:100%}
 #pship{position:absolute;font-size:52px;line-height:1;transform:translate(-55%,50%) rotate(-18deg);filter:drop-shadow(0 0 10px #ffcb45aa)}
@@ -205,7 +193,6 @@ body.play #sc{width:min(100%,max(230px,calc((var(--vh,100vh) - 280px)*0.75)))}
 #qstart{display:block;width:70%;margin:12px auto;background:#ffffff0a;border:2px solid #ffd766;border-radius:40px;color:#ffe08a;box-shadow:0 0 18px #ffcb4566}
 #qstart[hidden]{display:none}
 .tabs button{font-size:10.5px}
-#panel .row{white-space:pre-line}
 .tabs{flex-wrap:wrap}
 .tabs button:not(.x){flex:1 1 28%}
 .sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 10px}
@@ -277,7 +264,25 @@ html:not(.authed) body{padding-bottom:24px}
 #wallet .net small{display:block;font-size:16px;opacity:1;user-select:none}
 .net.on{background:linear-gradient(135deg,#ffe27a,#ffb020);color:#1b1440;box-shadow:0 0 18px #ffcb45aa}
 #form select,#tform select{width:100%;padding:16px;margin:8px 0;border:0;border-radius:16px;background:#fff;color:#221a4d;font:700 17px Cairo,sans-serif}
-#admin .row input{width:100%;padding:10px;margin:6px 0;border-radius:12px;border:0}
+#bell{position:absolute;top:12px;right:12px;z-index:6;width:44px;height:44px;padding:0;border:1px solid #ffd766;border-radius:50%;background:#000a;font-size:21px;cursor:pointer}
+body.play #bell{display:none}
+#badge{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:12px;background:#e3173f;color:#fff;font:800 11px/20px Cairo,sans-serif}
+#badge[hidden]{display:none}
+.err{margin:6px 0;color:#ff5a6e;font-weight:800;font-size:15px}
+.err:empty{display:none}
+#wallet .pick{width:100%;padding:16px;margin:8px 0;border:1.5px solid #ffd766;border-radius:16px;background:#fff;color:#6b6690;font:800 17px Cairo,sans-serif;cursor:pointer}
+#wallet .pick::after{content:" ▾"}
+#wallet .pick.chosen{background:linear-gradient(135deg,#fff6cf,#ffd766);color:#221a4d}
+.sheet{align-items:flex-end;padding:0;z-index:999}
+.sheet .askcard{max-width:460px;max-height:82vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:20px 16px calc(12px + env(safe-area-inset-bottom))}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.askcard .opt{padding:10px 4px;border:1.5px solid #ffd76666;background:#ffffff10;color:#fff}
+.opt strong{display:block;font-size:23px;color:#ffd766;direction:ltr}.opt small{font-size:12px}
+.askcard .opt.on{background:linear-gradient(135deg,#ffe27a,#ffb020);color:#221a4d}.opt.on strong{color:#221a4d}
+.notes{margin:12px 0 4px;text-align:right}
+.note{margin:8px 0;padding:10px 14px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff22;font-size:14px}
+.note p{margin:0}.note small{opacity:.65;font-size:11px}
+.note.new{border-color:#ffd766;background:#ffcb4522}
 </style>
 </head>
 <body>
@@ -316,7 +321,6 @@ html:not(.authed) body{padding-bottom:24px}
 <h2 id="title">اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
-  <button id="gear" aria-label="لوحة التحكم" onclick="openPanel()" hidden>⚙️</button>
   <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button class="item" style="margin-bottom:22px;background:linear-gradient(135deg,#ff8a3d,#e3336b)" onclick="show('gift')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><text x="38" y="53" font-size="42" text-anchor="middle">🎁</text></svg>
@@ -387,10 +391,7 @@ html:not(.authed) body{padding-bottom:24px}
       <input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="رقم الهاتف 07XXXXXXXXX" aria-label="رقم الهاتف" autocomplete="tel">
       <select id="amount" aria-label="كمية الرصيد"><option value="">اختر كمية الرصيد</option><option value="5000">5,000 دينار</option><option value="10000">10,000 دينار</option><option value="15000">15,000 دينار</option><option value="20000">20,000 دينار</option><option value="25000">25,000 دينار</option><option value="50000">50,000 دينار</option><option value="75000">75,000 دينار</option><option value="100000">100,000 دينار</option></select>
       <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
-      <div class="row"><small>📌 ملاحظات:
-• سحب الرصيد مرة كل شهر
-• أقل حد للتحويل 5,000 دينار
-• أعلى حد للتحويل 100,000 دينار</small></div>
+      <p id="werr" class="err" role="alert"></p>
       <h3>سجل السحوبات</h3>
       <div id="history"></div>
     </div>
@@ -403,10 +404,7 @@ html:not(.authed) body{padding-bottom:24px}
       <input id="card" inputmode="numeric" maxlength="30" placeholder="رقم الرصيد (رقم الكارت)" aria-label="رقم كارت الرصيد" autocomplete="off">
       <select id="tamount" aria-label="كمية الرصيد"><option value="">اختر كمية الرصيد</option><option value="5000">5,000 دينار</option><option value="10000">10,000 دينار</option><option value="15000">15,000 دينار</option><option value="20000">20,000 دينار</option><option value="25000">25,000 دينار</option><option value="50000">50,000 دينار</option><option value="75000">75,000 دينار</option><option value="100000">100,000 دينار</option></select>
       <button id="sendt" class="btn" onclick="topup()">إرسال الكارت</button>
-      <div class="row"><small>📌 ملاحظات:
-• لا تستعمل الكارت بعد إرساله
-• يتم إضافة الرصيد بعد الموافقة عليه
-• تستغرق العملية أقل من 24 ساعة</small></div>
+      <p id="terr" class="err" role="alert"></p>
       <h3>سجل الشحن</h3>
       <div id="thistory"></div>
     </div>
@@ -419,7 +417,23 @@ html:not(.authed) body{padding-bottom:24px}
 • كل 100 مشاهدة = 100 دينار تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
   <p class="money">💰 رصيدك<b id="pbal">...</b></p>
-  <div id="pform"></div>
+  <div id="pform">
+  <div id="adform">
+  <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
+  <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">🔗 وضع رابط فيديو</option><option value="file">📱 اختيار فيديو من الجهاز</option></select>
+  <label class="btn" style="display:block"><span id="apick">🖼 اختيار صورة</span><input id="afile" type="file" accept="image/*" hidden></label>
+  <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
+  <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
+  <input id="alink" aria-label="رابط الفتح">
+  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات">
+  <div id="costrow">
+  <div id="acost"><p class="money">🏷 التكلفة<b id="pcost">100 دينار</b></p></div>
+  <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
+  </div>
+  <button id="asave" class="btn" onclick="saveAd()">نشر الإعلان</button>
+  <p id="amsg"></p>
+  </div>
+  </div>
   <h3>إعلاناتي</h3>
   <div id="plist"></div>
 </div>
@@ -445,53 +459,7 @@ html:not(.authed) body{padding-bottom:24px}
   <button type="button" class="btn" onclick="Auth.logout()">🚪 تسجيل الخروج</button>
 </div>
 
-<div id="panel" hidden>
-  <div class="tabs">
-    <button data-tab="swallet" onclick="tab('swallet')">💼 تحكم المحفظة</button>
-    <button data-tab="sads" onclick="tab('sads')">📢 تحكم الحملات</button>
-    <button data-tab="sreq" onclick="tab('sreq')">💸 الطلبات</button>
-    <button data-tab="susers" onclick="tab('susers')">👥 المستخدمين</button>
-    <button class="x" aria-label="إغلاق" onclick="$('panel').hidden = true">✕</button>
-  </div>
-  <div id="swallet" class="sec">
-    <input id="buid" inputmode="numeric" placeholder="ID" aria-label="أيدي اللاعب">
-    <input id="bamount" inputmode="numeric" placeholder="المبلغ بالدينار" aria-label="المبلغ بالدينار">
-    <button class="btn" onclick="balance(0)">🔍 عرض الرصيد</button>
-    <button class="btn" style="background:#1f9d55;color:#fff" onclick="balance(1)">➕ إضافة رصيد</button>
-    <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
-    <p id="bamsg"></p>
-  </div>
-  <div id="sads" class="sec" hidden>
-    <button class="btn" onclick="$('adform').hidden = !$('adform').hidden">➕ إضافة إعلان</button>
-    <div class="scroll">
-  <div id="adform" hidden>
-  <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
-  <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">🔗 وضع رابط فيديو</option><option value="file">📱 اختيار فيديو من الجهاز</option></select>
-  <label class="btn" style="display:block"><span id="apick">🖼 اختيار صورة</span><input id="afile" type="file" accept="image/*" hidden></label>
-  <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
-  <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
-  <input id="alink" aria-label="رابط الفتح">
-  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
-  <div id="costrow">
-  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">100 دينار</b></p></div>
-  <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
-  </div>
-  <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
-  <p id="amsg"></p>
-  </div>
-      <div id="alist"></div>
-    </div>
-  </div>
-  <div id="susers" class="sec" hidden>
-    <input id="usearch" type="search" placeholder="🔍 ابحث بالاسم أو المعرّف أو الأيدي" aria-label="بحث عن مستخدم">
-    <p id="ucount"></p>
-    <div id="ulist" class="scroll"></div>
-  </div>
-  <div id="sreq" class="sec" hidden>
-    <button class="btn" onclick="loadAdmin()">🔄 تحديث</button>
-    <div id="admin" class="scroll"></div>
-  </div>
-</div>
+<button type="button" id="bell" aria-label="الإشعارات" onclick="openNotes()">🔔<span id="badge" hidden></span></button>
 
 <nav class="tabbar">
   <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
@@ -528,7 +496,7 @@ function show(id){
   document.body.classList.toggle("play", !(id in TABS));
   scrollTo(0, 0);
   if (id === "walletpage") loadWallet();
-  if (id === "promo") { placeAdForm(true); myAds(); }
+  if (id === "promo") { myAds(); }
   if (id === "profile") loadProfile();
   if (id === "gift") { $("title").textContent = "🎁 الهدية اليومية"; loadGift(); }
   if (id === "quiz") quizReset();
@@ -1232,14 +1200,10 @@ async function quizStart(){
 // أقسام الشريط السفلي
 const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", profile:"👤 الملف الشخصي"};
 // نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
-function placeAdForm(user){
-  if (promo === user) return;
-  promo = user;
-  if (user) $("pform").append($("adform")); else $("alist").before($("adform"));
-  $("adform").hidden = !user;
-  $("aviews").hidden = $("acost").hidden = !user;
-  $("asave").textContent = user ? "نشر الإعلان" : "إضافة الإعلان";
-  $("amsg").textContent = ""; $("asave").disabled = false;
+function row(parent, text){
+  const d = document.createElement("div");
+  d.className = "row"; d.textContent = text; parent.append(d);
+  return d;
 }
 // الهدية اليومية: العدّاد للعرض فقط، والخادم هو من يقرر
 let gtimer = 0;
@@ -1319,63 +1283,126 @@ function copyId(){
   const id = $("puid").textContent.trim();
   if (/^\d+$/.test(id)) copyText(id, $("copyid"));
 }
-function copyButton(label, text){
-  const b = Object.assign(document.createElement("button"), {type:"button", textContent:label});
-  b.style.background = "#3157c8";
-  b.onclick = () => copyText(text, b);
-  return b;
-}
 const net = {w:"", t:""};
 const NET_NAMES = {zain:"زين العراق", asia:"آسيا سيل"};
 // يحوّل الأرقام العربية ويحذف الفواصل والفراغات
 const digits = t => t.replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s,٬،-]/g, "");
-const number = t => /^\d+$/.test(digits(t)) ? Number(digits(t)) : NaN;
 function wform(kind){
   $("form").hidden = kind !== "w"; $("tform").hidden = kind !== "t";
   $("wbtns").hidden = !!kind; $("wclose").hidden = !kind;
-  $("wmsg").textContent = "";
+  $("wmsg").textContent = $("werr").textContent = $("terr").textContent = "";
 }
 document.querySelectorAll(".net").forEach(b => b.onclick = () => {
   const box = b.parentElement;
   net[box.dataset.for] = b.dataset.net;
   box.querySelectorAll(".net").forEach(x => x.classList.toggle("on", x === b));
+  $("werr").textContent = $("terr").textContent = "";
 });
+
+// قائمة اختيار بتصميم التطبيق بدل قائمة المتصفح
+function sheet(title, fill){
+  const back = document.createElement("div"); back.className = "ask sheet";
+  const card = document.createElement("div"); card.className = "askcard";
+  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
+  const head = Object.assign(document.createElement("b"), {textContent:title});
+  const close = Object.assign(document.createElement("button"), {type:"button", className:"askno", textContent:"إغلاق"});
+  const done = () => back.remove();
+  card.append(head); fill(card, done); card.append(close); back.append(card); document.body.append(back);
+  close.onclick = done;
+  back.onclick = e => { if (e.target === back) done(); };
+}
+function pretty(select){
+  const btn = Object.assign(document.createElement("button"), {type:"button", className:"pick"});
+  select.hidden = true; select.after(btn);
+  select.sync = () => {
+    btn.textContent = select.selectedOptions[0].textContent;
+    btn.classList.toggle("chosen", !!select.value);
+  };
+  select.sync();
+  btn.onclick = () => sheet("اختر كمية الرصيد", (card, done) => {
+    const grid = document.createElement("div"); grid.className = "opts";
+    for (const o of select.options) {
+      if (!o.value) continue;
+      const b = Object.assign(document.createElement("button"), {type:"button", className:o.value === select.value ? "opt on" : "opt"});
+      b.append(Object.assign(document.createElement("strong"), {textContent:Number(o.value).toLocaleString("en-US")}),
+               Object.assign(document.createElement("small"), {textContent:"دينار"}));
+      b.onclick = () => { select.value = o.value; select.sync(); $("werr").textContent = $("terr").textContent = ""; done(); };
+      grid.append(b);
+    }
+    card.append(grid);
+  });
+}
+pretty($("amount")); pretty($("tamount"));
+
+// الإشعارات
+let notes = [];
+async function loadNotes(){
+  if (!Auth.token) return;
+  try {
+    const d = await api("/notes");
+    notes = d.notes || [];
+    $("badge").textContent = d.unread > 9 ? "9+" : d.unread || "";
+    $("badge").hidden = !d.unread;
+  } catch (e) {}
+}
+async function openNotes(){
+  await loadNotes();
+  sheet("🔔 الإشعارات", card => {
+    const list = document.createElement("div"); list.className = "notes";
+    for (const n of notes) {
+      const item = Object.assign(document.createElement("div"), {className:n.seen ? "note" : "note new"});
+      item.append(Object.assign(document.createElement("p"), {textContent:n.text}),
+                  Object.assign(document.createElement("small"), {textContent:new Date(n.at).toLocaleString("ar-IQ")}));
+      list.append(item);
+    }
+    if (!notes.length) list.append(Object.assign(document.createElement("div"), {className:"note", textContent:"لا توجد إشعارات"}));
+    card.append(list);
+  });
+  try { await api("/notes/read"); $("badge").hidden = true; } catch (e) {}
+}
+loadNotes();
+setInterval(() => { if (!document.hidden) loadNotes(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadNotes(); });
 async function withdraw(){
   const say = t => $("wmsg").textContent = t;
+  const err = t => { $("werr").textContent = "⚠️ " + t; $("werr").scrollIntoView({block:"nearest"}); };
+  $("werr").textContent = $("wmsg").textContent = "";
   const phone = digits($("phone").value), amount = Number($("amount").value);
-  if (!net.w) return say("اختر الشبكة: زين أو آسيا سيل");
-  if (!(net.w === "zain" ? /^07[89]\d{8}$/ : /^077\d{8}$/).test(phone)) return say(net.w === "zain" ? "رقم زين يبدأ بـ 078 أو 079 ويتكون من 11 رقماً" : "رقم آسيا سيل يبدأ بـ 077 ويتكون من 11 رقماً");
-  if (!amount) return say("اختر كمية الرصيد");
+  if (!net.w) return err("اختر الشبكة: زين أو آسيا سيل");
+  if (!(net.w === "zain" ? /^07[89]\d{8}$/ : /^077\d{8}$/).test(phone)) return err(net.w === "zain" ? "رقم زين يبدأ بـ 078 أو 079 ويتكون من 11 رقماً" : "رقم آسيا سيل يبدأ بـ 077 ويتكون من 11 رقماً");
+  if (!amount) return err("اختر كمية الرصيد");
   if (!await ask("تحويل " + money(amount) + " إلى " + NET_NAMES[net.w] + "\n" + phone, {icon:"💸", title:"تأكيد السحب", ok:"إرسال الطلب"})) return;
   $("sendw").disabled = true;
   try {
     await api("/withdraw", {net:net.w, phone, amount});
-    wform(""); $("amount").value = "";
+    wform(""); $("amount").value = ""; $("amount").sync();
     say("⏳ تم إرسال طلبك، بانتظار الموافقة على السحب");
   } catch (e) {
-    say(e.message === "429" ? "سحب الرصيد مرة كل شهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")");
+    err(e.message === "429" ? "سحب الرصيد مرة كل شهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")");
   }
   $("sendw").disabled = false;
-  loadWallet();
+  loadWallet(); loadNotes();
 }
 async function topup(){
   const say = t => $("wmsg").textContent = t;
+  const err = t => { $("terr").textContent = "⚠️ " + t; $("terr").scrollIntoView({block:"nearest"}); };
+  $("terr").textContent = $("wmsg").textContent = "";
   const card = digits($("card").value), amount = Number($("tamount").value);
-  if (!net.t) return say("اختر الشبكة: زين أو آسيا سيل");
-  if (!/^\d{10,20}$/.test(card)) return say("رقم الكارت يتكون من 10 إلى 20 رقماً");
-  if (!amount) return say("اختر كمية الرصيد");
+  if (!net.t) return err("اختر الشبكة: زين أو آسيا سيل");
+  if (!/^\d{10,20}$/.test(card)) return err("رقم الكارت يتكون من 10 إلى 20 رقماً");
+  if (!amount) return err("اختر كمية الرصيد");
   $("sendt").disabled = true;
   try {
     await api("/topup", {net:net.t, card, amount});
-    wform(""); $("card").value = ""; $("tamount").value = "";
+    wform(""); $("tamount").value = ""; $("tamount").sync(); $("card").value = "";
     const sent = "تم إرسال الكارت، سيتم تحويل الرصيد إلى محفظتك بعد الموافقة عليه";
     say("✅ " + sent);
     ask(sent, {icon:"✅", title:"تم الإرسال", ok:"حسناً", no:""});
   } catch (e) {
-    say(e.message === "409" ? "هذا الكارت مرسل سابقاً أو لديك 3 طلبات بانتظار التأكيد" : "تعذر الإرسال (" + e.message + ")");
+    err(e.message === "409" ? "هذا الكارت مرسل سابقاً أو لديك 3 طلبات بانتظار التأكيد" : "تعذر الإرسال (" + e.message + ")");
   }
   $("sendt").disabled = false;
-  loadWallet();
+  loadWallet(); loadNotes();
 }
 async function myAds(){
   try {
@@ -1399,142 +1426,6 @@ async function myAds(){
     if (!d.ads.length) row($("plist"), "لا توجد إعلانات");
   } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
 }
-// لوحة التحكم: للمدير فقط
-let promo = false;
-async function loadAdmin(){
-  let d;
-  try { d = await api("/me"); } catch (e) { return; }
-  $("gear").hidden = !d.requests;
-  $("admin").replaceChildren();
-  if (!d.requests) return;
-  row($("admin"), "طلبات السحب المعلقة: " + d.requests.length);
-  for (const w of d.requests) {
-    const box = row($("admin"), "اللاعب: " + w.uid + " — " + money(w.amount) + "\n" + w.code + "\n");
-    const phone = (w.code.match(/07\d{9}/) || [])[0];
-    if (phone) box.append(copyButton("📋 نسخ الرقم", phone));
-    for (const [label, ok, color] of [["موافقة",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
-      const b = document.createElement("button");
-      b.textContent = label; b.style.background = color;
-      b.onclick = () => decide(w, ok);
-      box.append(b);
-    }
-  }
-  row($("admin"), "طلبات شحن الرصيد: " + d.topupRequests.length);
-  for (const t of d.topupRequests) {
-    const box = row($("admin"), "اللاعب: " + t.uid + " — " + NET_NAMES[t.net] + "\nرقم الكارت: " + t.card + "\nالمبلغ المطلوب: " + money(t.amount) + "\n");
-    const input = Object.assign(document.createElement("input"), {value:t.amount, inputMode:"numeric"});
-    input.setAttribute("aria-label", "المبلغ المضاف بالدينار");
-    box.append(copyButton("📋 نسخ الرصيد", t.card), input);
-    for (const [label, ok, color] of [["إضافة الرصيد",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
-      const b = document.createElement("button");
-      b.textContent = label; b.style.background = color;
-      b.onclick = () => decideTopup(t, ok, number(input.value));
-      box.append(b);
-    }
-  }
-}
-function tab(id){
-  if (id === "sads") placeAdForm(false);
-  document.querySelectorAll(".sec").forEach(e => e.hidden = e.id !== id);
-  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
-  if (id === "sads") listAds();
-  if (id === "susers") loadUsers();
-  if (id === "sreq") loadAdmin();
-}
-let useq = 0, utimer = 0;
-async function loadUsers(){
-  const seq = ++useq;
-  let d;
-  try { d = await api("/admin/users", {q:$("usearch").value}); }
-  catch (e) { if (seq === useq) $("ucount").textContent = e.message === "404" ? "حدّث worker.js في Cloudflare" : "تعذر التحميل (" + e.message + ")"; return; }
-  if (seq !== useq) return; // نتيجة بحث قديم
-  $("ucount").textContent = d.total ? "عدد المستخدمين: " + d.total + (d.total > d.users.length ? " — يظهر أحدث " + d.users.length : "") : "لا يوجد مستخدم مطابق";
-  $("ulist").replaceChildren();
-  for (const u of d.users) {
-    const box = row($("ulist"), "👤 " + (u.name || "بدون اسم") + (u.username ? " (@" + u.username + ")" : "") + "\nالأيدي: " + u.uid + " — الرصيد: " + money(u.points));
-    const copy = document.createElement("button");
-    copy.textContent = "📋 نسخ الأيدي";
-    copy.onclick = async () => {
-      try { await navigator.clipboard.writeText(String(u.uid)); copy.textContent = "✅ تم النسخ"; }
-      catch (e) { copy.textContent = String(u.uid); }
-    };
-    const wallet = document.createElement("button");
-    wallet.textContent = "💼 المحفظة";
-    wallet.onclick = () => { tab("swallet"); $("buid").value = u.uid; balance(0); };
-    box.append(copy, wallet);
-  }
-}
-$("usearch").oninput = () => { clearTimeout(utimer); utimer = setTimeout(loadUsers, 350); };
-function openPanel(){ $("panel").hidden = false; tab("swallet"); }
-function row(parent, text){
-  const d = document.createElement("div");
-  d.className = "row"; d.textContent = text; parent.append(d);
-  return d;
-}
-async function decideTopup(t, ok, amount){
-  if (ok && !(amount >= 1 && amount <= 1000000)) return ask("أدخل مبلغاً صحيحاً", {icon:"⚠️", ok:"حسناً", no:""});
-  if (!await ask(ok ? "إضافة " + money(amount) + " للاعب " + t.uid + "؟" : "رفض كارت اللاعب " + t.uid + "؟", {icon: ok ? "✅" : "⛔", danger:!ok})) return;
-  try { await api("/topup/decide", ok ? {id:t.id, ok, amount} : {id:t.id, ok}); }
-  catch (e) { ask("تعذر التنفيذ (" + e.message + ")", {icon:"⚠️", ok:"حسناً", no:""}); }
-  loadAdmin();
-}
-async function decide(w, ok){
-  if (!await ask((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟", {icon: ok ? "✅" : "⛔", danger:!ok})) return;
-  try { await api("/decide", {id:w.id, ok}); }
-  catch (e) { ask("تعذر التنفيذ (" + e.message + ")", {icon:"⚠️", ok:"حسناً", no:""}); }
-  loadAdmin();
-}
-
-let bsending = false;
-async function balance(sign){
-  const uid = Number(digits($("buid").value));
-  const amount = number($("bamount").value);
-  const say = t => $("bamsg").textContent = t;
-  if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
-  if (sign && !(amount > 0 && amount <= 1000000)) return say("أدخل مبلغاً بين 1 و 1,000,000 دينار");
-  if (bsending) return;
-  if (sign && !await ask((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟", {icon:"💰", danger: sign < 0})) return;
-  bsending = true;
-  try {
-    const d = await api(sign ? "/admin/balance" : "/admin/user", sign ? {uid, amount: sign*amount} : {uid});
-    say((sign ? "✅ تم. " : "") + "رصيد اللاعب: " + money(d.points));
-    if (sign) $("bamount").value = "";
-  } catch (e) { say(e.message === "409" ? "رصيد اللاعب لا يكفي للخصم" : "تعذر التنفيذ (" + e.message + ")"); }
-  bsending = false;
-}
-
-async function listAds(){
-  try {
-    const d = await api("/admin/list");
-    $("alist").replaceChildren();
-    for (const a of d.ads) {
-      const box = row($("alist"), a.link + "\n" + (a.uid ? "👤 " + a.uid + " — 👁 " + a.views + " من " + a.target + (a.status === "pending" ? " — ⏳ بانتظار موافقتك" : "") + "\n" : ""));
-      tags(box, a);
-      if (a.status === "pending") {
-        const view = document.createElement(a.type === "image" ? "img" : "a");
-        if (a.type === "image") { view.src = a.media; view.style.maxWidth = "100%"; }
-        else { view.textContent = "▶ معاينة الفيديو"; view.href = a.media; view.onclick = e => { e.preventDefault(); openLink(a.media); }; }
-        const ok = document.createElement("button");
-        ok.textContent = "موافقة"; ok.style.background = "#1f9d55";
-        ok.onclick = async () => {
-          try { await api("/admin/approve", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذرت الموافقة (" + e.message + ")"; }
-          listAds();
-        };
-        box.append(view, ok);
-      }
-      const del = document.createElement("button");
-      del.textContent = "حذف"; del.style.background = "#d64545";
-      del.onclick = async () => {
-        if (!await ask("حذف هذا الإعلان؟", {icon:"🗑️", ok:"حذف", danger:true})) return;
-        try { await api("/admin/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
-        listAds();
-      };
-      box.append(del);
-    }
-    if (!d.ads.length) row($("alist"), "لا توجد إعلانات");
-  } catch (e) { $("amsg").textContent = "تعذر التحميل (" + e.message + ")"; }
-}
-// يصغّر الصورة حتى تتسع في قاعدة البيانات
 async function shrink(file){
   const img = await createImageBitmap(file);
   const k = Math.min(1, 900 / Math.max(img.width, img.height));
@@ -1597,7 +1488,7 @@ async function uploadVideo(file){
       f.onload = () => res(f.result.split(",")[1]); f.onerror = rej;
       f.readAsDataURL(file.slice(i*CHUNK, (i+1)*CHUNK));
     });
-    await api(promo ? "/promo/chunk" : "/admin/chunk", {vid, i, size:file.size, data});
+    await api("/promo/chunk", {vid, i, size:file.size, data});
   }
   return API + "/media/" + vid;
 }
@@ -1627,11 +1518,9 @@ async function previewAd(){
 }
 async function saveAd(){
   const views = Number($("aviews").value);
-  if (promo) {
-    if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
-    if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
-    if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
-  }
+  if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
+  if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
+  if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
   if ($("atype").value === "video" && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
   const link = linkMode() ? await fullLink(videoLink()) : "", social = SOCIAL.test(link);
   if (link && !social) { $("amsg").textContent = "ضع رابط فيديو من تيك توك أو يوتيوب أو إنستغرام أو فيسبوك"; return; }
@@ -1642,14 +1531,14 @@ async function saveAd(){
   if (!/^https:\/\/\S+$/.test(open)) { $("amsg").textContent = label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"; return; }
   if (type === "image" ? !file : !link && !file) { $("amsg").textContent = type === "image" ? "اختر صورة" : "اختر فيديو أو ضع رابطه"; return; }
   if (type === "video" && file && !link && file.size > 10000000) { $("amsg").textContent = "الفيديو أكبر من 10 ميغابايت"; return; }
-  if (promo && pbalance !== null && views > pbalance) return flash(NO_MONEY);
+  if (pbalance !== null && views > pbalance) return flash(NO_MONEY);
   $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
   try {
     const media = type === "image" ? await shrink(file) : link || await uploadVideo(file);
-    await api(promo ? "/promo/add" : "/admin/add", {type, media, link:open, label, views});
-    $("amsg").textContent = promo ? "تم إرسال إعلانك للمراجعة" : "✅ تمت إضافة الإعلان";
+    await api("/promo/add", {type, media, link:open, label, views});
+    $("amsg").textContent = "تم إرسال إعلانك للمراجعة";
     $("afile").value = ""; $("amedia").value = ""; $("alink").value = ""; adForm();
-    if (promo) myAds(); else listAds();
+    myAds();
   } catch (e) {
     if (e.message === "409") flash(NO_MONEY);
     else $("amsg").textContent = e.message === "400" ? "تأكد من الوسائط وأن الروابط تبدأ بـ https://" : "تعذر الحفظ (" + e.message + ")"; }
@@ -1657,7 +1546,6 @@ async function saveAd(){
 }
 
 window.Telegram?.WebApp?.expand();
-loadAdmin();
 // فتح القسم المطلوب من الرابط
 if (location.hash.slice(1) in TABS) show(location.hash.slice(1));
 addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id in TABS) show(id); });
