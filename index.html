@@ -4,7 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حقيبة الألعاب</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+// تسجيل الدخول بحساب Gmail. يُحمَّل قبل كود الصفحة
+const AUTH_API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
+const Auth = (() => {
+  const KEY = "gm_session";
+  let token = "", uid = "", email = "";
+  try {
+    token = localStorage.getItem(KEY) || "";
+    const d = JSON.parse(atob(token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/")));
+    if (d.exp > Date.now()) { uid = d.id; email = d.email; } else token = "";
+  } catch (e) { token = ""; }
+  function logout(){
+    try { localStorage.removeItem(KEY); localStorage.removeItem("gm_profile"); } catch (e) {}
+    location.reload();
+  }
+  // شاشة تغطي الصفحة حتى يسجل المستخدم دخوله
+  function gate(){
+    const box = document.createElement("div");
+    box.id = "gate";
+    box.style.cssText = "position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;background:#0b0820;color:#fff;font:700 18px Cairo,sans-serif";
+    const title = document.createElement("p"), btn = document.createElement("div"), msg = document.createElement("p");
+    title.textContent = "سجّل الدخول بحساب Gmail للمتابعة";
+    msg.style.cssText = "font-size:13px;color:#ff9a9a";
+    box.append(title, btn, msg);
+    document.body.append(box);
+    const fail = text => msg.textContent = text;
+    fetch(AUTH_API + "/config").then(r => r.json()).then(c => {
+      if (!c.clientId) return fail("حدّث worker.js في الخادم");
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.onerror = () => fail("تعذر تحميل خدمة Google");
+      s.onload = () => {
+        google.accounts.id.initialize({client_id: c.clientId, callback: async r => {
+          try {
+            const res = await fetch(AUTH_API + "/login", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({credential: r.credential})});
+            const d = await res.json();
+            if (!d.token) return fail(d.error === "config" ? "أضف SESSION_SECRET في Cloudflare" : d.error === "gmail" ? "يُقبل حساب ‎@gmail.com‎ فقط" : "تعذر تسجيل الدخول");
+            localStorage.setItem(KEY, d.token);
+            localStorage.setItem("gm_profile", JSON.stringify({name:d.name, picture:d.picture}));
+            location.reload();
+          } catch (e) { fail("تعذر تسجيل الدخول"); }
+        }});
+        google.accounts.id.renderButton(btn, {theme:"filled_blue", size:"large", shape:"pill", locale:"ar"});
+      };
+      document.head.append(s);
+    }).catch(() => fail("تعذر الاتصال بالخادم"));
+  }
+  if (!token) addEventListener("DOMContentLoaded", gate);
+  return {token, uid, email, logout};
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -312,11 +362,12 @@ body.play .tabbar{display:none}
 <div id="profile" class="page">
   <div class="card">
     <div id="avatar">؟</div>
-    <p id="pname2">—</p>
-    <p id="pmail" dir="ltr"></p>
+    <p id="pname2"></p>
+    <p id="pmail" dir="ltr">—</p>
     <p>آيدي حسابك : <b id="puid" dir="ltr">—</b></p>
     <p>رصيد حسابك : <b id="pmoney">...</b></p>
   </div>
+  <button type="button" class="btn" onclick="Auth.logout()">🚪 تسجيل الخروج</button>
 </div>
 
 <div id="panel" hidden>
@@ -451,7 +502,8 @@ let why = "", st = newGame(1), taps = [], id = null, running = false, busy = fal
 
 async function api(path, data={}){
   const res = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({initData: window.Telegram?.WebApp?.initData || "", ...data})});
+    body: JSON.stringify({token: Auth.token, ...data})});
+  if (res.status === 401 && Auth.token) Auth.logout();
   if (!res.ok) throw new Error(res.status);
   return res.json();
 }
@@ -1314,25 +1366,24 @@ function placeAdForm(user){
   $("asave").textContent = user ? "نشر الإعلان" : "إضافة الإعلان";
   $("amsg").textContent = ""; $("asave").disabled = false;
 }
-// بيانات حساب تيليجرام
-const tgUser = () => window.Telegram?.WebApp?.initDataUnsafe?.user || {};
 async function loadProfile(){
-  const u = tgUser(), name = [u.first_name, u.last_name].filter(Boolean).join(" ");
-  $("puid").textContent = u.id || "—";
-  $("pname2").textContent = name || "—";
-  $("pmail").textContent = u.username ? "@" + u.username : "";
-  $("avatar").textContent = (name || "؟")[0];
-  // بعض الحسابات تخفي صورتها، فيبقى الحرف الأول
-  if (u.photo_url) {
+  $("puid").textContent = Auth.uid || "—";
+  $("pmail").textContent = Auth.email || "—";
+  // الاسم والصورة من حساب Google
+  let pr = {};
+  try { pr = JSON.parse(localStorage.getItem("gm_profile")) || {}; } catch (e) {}
+  $("pname2").textContent = pr.name || "";
+  $("avatar").textContent = (pr.name || Auth.email || "؟")[0];
+  if (pr.picture) {
     const img = document.createElement("img");
-    img.src = u.photo_url; img.alt = "صورتك";
+    img.src = pr.picture; img.alt = "صورتك"; img.referrerPolicy = "no-referrer";
     img.onload = () => $("avatar").replaceChildren(img);
   }
   try { $("pmoney").textContent = money((await api("/me")).points); }
   catch (e) { $("pmoney").textContent = "—"; }
 }
 async function loadWallet(){
-  $("uid").textContent = tgUser().id || "—";
+  $("uid").textContent = Auth.uid || "—";
   let d;
   try { d = await api("/me"); }
   catch (e) { $("bal").textContent = "—"; $("wmsg").textContent = "تعذر تحميل المحفظة (" + e.message + ")"; return; }
