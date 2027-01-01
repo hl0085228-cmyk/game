@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حقيبة الألعاب</title>
+<title>Playzora | ألعاب ومسابقات بجوائز</title>
+<meta name="description" content="Playzora تطبيق ويب للألعاب القصيرة ومسابقات السرعة، يمنح مكافآت صغيرة بعملة USDT ويتيح نشر حملات إعلانية.">
 <script>
 // تسجيل الدخول بحساب Gmail. يُحمَّل قبل كود الصفحة
 const AUTH_API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
@@ -19,16 +20,9 @@ const Auth = (() => {
     try { localStorage.removeItem(KEY); localStorage.removeItem("gm_profile"); } catch (e) {}
     location.reload();
   }
-  // شاشة تغطي الصفحة حتى يسجل المستخدم دخوله
+  // زر الدخول يُعرض داخل الصفحة التعريفية
   function gate(){
-    const box = document.createElement("div");
-    box.id = "gate";
-    box.style.cssText = "position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;background:#0b0820;color:#fff;font:700 18px Cairo,sans-serif";
-    const title = document.createElement("p"), btn = document.createElement("div"), msg = document.createElement("p");
-    title.textContent = "سجّل الدخول بحساب Gmail للمتابعة";
-    msg.style.cssText = "font-size:13px;color:#ff9a9a";
-    box.append(title, btn, msg);
-    document.body.append(box);
+    const btn = document.getElementById("gbtn"), msg = document.getElementById("gmsg");
     const fail = text => msg.textContent = text;
     fetch(AUTH_API + "/config").then(r => r.json()).then(c => {
       if (!c.clientId) return fail("حدّث worker.js في الخادم");
@@ -51,7 +45,8 @@ const Auth = (() => {
       document.head.append(s);
     }).catch(() => fail("تعذر الاتصال بالخادم"));
   }
-  if (!token) addEventListener("DOMContentLoaded", gate);
+  if (token) document.documentElement.classList.add("authed");
+  else addEventListener("DOMContentLoaded", gate);
   return {token, uid, email, logout};
 })();
 </script>
@@ -239,8 +234,49 @@ body.play .tabbar{display:none}
 #avatar{overflow:hidden}#avatar img{width:100%;height:100%;object-fit:cover}
 #pname2{font-size:20px;font-weight:800}
 </style>
+<style>
+html.authed #landing{display:none}
+html:not(.authed) body>*:not(#landing){display:none!important}
+html:not(.authed) body{padding-bottom:24px}
+#landing{max-width:440px;margin:auto;line-height:1.9}
+#landing h1{font-size:40px;margin:16px 0 0;color:#ffcb45;direction:ltr}
+#landing h2{font-size:19px;margin:24px 0 8px}
+#landing .card{background:#ffffff12;border:1px solid #ffffff2e;border-radius:20px;padding:14px 18px;margin:12px 0;text-align:right;font-size:14px}
+#landing ul{margin:0;padding-right:18px}
+#landing a{color:#8fe3ff}
+#gbtn{display:flex;justify-content:center;min-height:44px;margin:14px 0}
+#gmsg{color:#ff9a9a;font-size:13px;margin:0}
+</style>
 </head>
 <body>
+<main id="landing">
+  <h1>Playzora</h1>
+  <p><b>تطبيق ويب للألعاب القصيرة ومسابقات السرعة، مع مكافآت صغيرة ونشر للإعلانات.</b></p>
+  <div id="gbtn"></div>
+  <p id="gmsg"></p>
+
+  <div class="card">
+    <h2>ما هو Playzora؟</h2>
+    <ul>
+      <li>🎮 <b>الألعاب:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، أسئلة السرعة، البالونة، البحث عن الكنز، والطيارة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
+      <li>💼 <b>المحفظة:</b> تعرض مكافآتك بعملة USDT. السحب على شبكة TON من 100 إلى 1000 USDT مرة واحدة شهرياً، وبعد موافقة الإدارة. لا يطلب التطبيق أي إيداع أو رهان.</li>
+      <li>📢 <b>الحملة الإعلانية:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (0.10 USDT لكل 100 مشاهدة).</li>
+      <li>👤 <b>الملف الشخصي:</b> اسمك وصورتك وبريدك ورقم حسابك.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>لماذا نطلب تسجيل الدخول بحساب Google؟</h2>
+    <p>نستخدم اسمك وبريدك الإلكتروني وصورتك ومعرّف حسابك فقط من أجل إنشاء حسابك، وحفظ رصيدك ونتائجك، وعرض ملفك الشخصي، ومنع إساءة الاستخدام. لا نصل إلى رسائلك أو ملفاتك أو جهات اتصالك، ولا نبيع بياناتك.</p>
+  </div>
+
+  <div class="card" dir="ltr" lang="en" style="text-align:left">
+    <b>About Playzora:</b> a web app with short casual games and speed quizzes that gives small USDT rewards and lets users publish ad campaigns. Google Sign-In is used only to create your account, save your balance and results, and show your profile.
+  </div>
+
+  <p><a href="privacy.html">سياسة الخصوصية — Privacy Policy</a></p>
+  <p style="font-size:13px">للتواصل: <a href="mailto:hl0085228@gmail.com">hl0085228@gmail.com</a></p>
+</main>
 <h2 id="title">اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
