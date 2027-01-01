@@ -247,6 +247,21 @@ html:not(.authed) body{padding-bottom:24px}
 #gbtn{display:flex;justify-content:center;min-height:44px;margin:14px 0}
 #gmsg{color:#ff9a9a;font-size:13px;margin:0}
 </style>
+<style>
+.ask{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:#07051ac9;backdrop-filter:blur(6px);animation:askfade .2s}
+.askcard{width:100%;max-width:340px;padding:26px 22px 18px;border-radius:28px;background:linear-gradient(160deg,#37288a,#181240);border:1px solid #ffd76666;box-shadow:0 24px 60px #000c,0 0 34px #7b4dff55;animation:askpop .25s ease-out}
+.askicon{width:76px;height:76px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px;border-radius:50%;background:#ffffff14;border:2px solid #ffd766;box-shadow:0 0 22px #ffcb4566}
+.askcard b{font-size:21px;color:#ffd766}
+.askcard p{margin:8px 0 18px;font-size:15px;line-height:1.9}
+.askcard button{display:block;width:100%;border:0;border-radius:18px;font:800 17px Cairo,sans-serif;cursor:pointer}
+.askok{padding:14px;color:#221a4d;background:linear-gradient(135deg,#ffe27a,#ffb020);box-shadow:0 5px 0 #9a6400}
+.askok:active{transform:translateY(4px);box-shadow:0 1px 0 #9a6400}
+.askok.danger{color:#fff;background:linear-gradient(135deg,#ff6b81,#e3173f);box-shadow:0 5px 0 #8a0c26}
+.askno{margin-top:12px;padding:10px;background:none;color:#c9c4f0}
+@keyframes askfade{from{opacity:0}}
+@keyframes askpop{from{opacity:0;transform:scale(.85) translateY(20px)}}
+@media (prefers-reduced-motion:reduce){.ask,.askcard{animation:none}}
+</style>
 </head>
 <body>
 <main id="landing">
@@ -511,10 +526,28 @@ async function api(path, data={}){
   return res.json();
 }
 
+// نافذة تأكيد بتصميم التطبيق بدل نافذة المتصفح
+function ask(text, {icon="❓", title="تأكيد", ok="نعم", no="إلغاء", danger=false} = {}){
+  return new Promise(resolve => {
+    const el = (tag, cls, txt) => Object.assign(document.createElement(tag), {className:cls, textContent:txt || ""});
+    const back = el("div", "ask"), card = el("div", "askcard");
+    const yes = el("button", danger ? "askok danger" : "askok", ok), cancel = el("button", "askno", no);
+    yes.type = cancel.type = "button";
+    card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
+    card.append(el("div", "askicon", icon), el("b", "", title), el("p", "", text), yes);
+    if (no) card.append(cancel);
+    back.append(card); document.body.append(back);
+    const done = v => { back.remove(); resolve(v); };
+    yes.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    yes.focus();
+  });
+}
+
 const ADS_BLOCK = "";
 let ads = null, adBusy = false;
 async function watchAd(game){
-  if (!confirm("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟")) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
+  if (!await ask("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟", {icon:"🎬", title:"محاولة جديدة", ok:"▶️ شاهد الإعلان", no:"لاحقاً"})) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
   let own;
   try { own = await api("/house/get", {game}); }
   catch (e) { throw new Error(e.message === "403" ? "بلغت حد إعلانات هذه اللعبة اليوم (10)" : "تعذر تحميل الإعلان"); }
@@ -1225,7 +1258,7 @@ async function myAds(){
       const del = document.createElement("button");
       del.textContent = "حذف"; del.style.background = "#d64545";
       del.onclick = async () => {
-        if (!confirm("حذف الإعلان وإرجاع قيمة المشاهدات المتبقية؟")) return;
+        if (!await ask("حذف الإعلان وإرجاع قيمة المشاهدات المتبقية؟", {icon:"🗑️", title:"حذف الإعلان", ok:"حذف", danger:true})) return;
         try { await api("/promo/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
         myAds();
       };
@@ -1292,9 +1325,9 @@ function row(parent, text){
   return d;
 }
 async function decide(w, ok){
-  if (!confirm((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟")) return;
+  if (!await ask((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟", {icon: ok ? "✅" : "⛔", danger:!ok})) return;
   try { await api("/decide", {id:w.id, ok}); }
-  catch (e) { alert("تعذر التنفيذ (" + e.message + ")"); }
+  catch (e) { ask("تعذر التنفيذ (" + e.message + ")", {icon:"⚠️", ok:"حسناً", no:""}); }
   loadAdmin();
 }
 
@@ -1307,7 +1340,7 @@ async function balance(sign){
   if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
   if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 USDT");
   if (bsending) return;
-  if (sign && !confirm((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟")) return;
+  if (sign && !await ask((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟", {icon:"💰", danger: sign < 0})) return;
   bsending = true;
   try {
     const d = await api(sign ? "/admin/balance" : "/admin/user", sign ? {uid, amount: sign*amount} : {uid});
@@ -1339,7 +1372,7 @@ async function listAds(){
       const del = document.createElement("button");
       del.textContent = "حذف"; del.style.background = "#d64545";
       del.onclick = async () => {
-        if (!confirm("حذف هذا الإعلان؟")) return;
+        if (!await ask("حذف هذا الإعلان؟", {icon:"🗑️", ok:"حذف", danger:true})) return;
         try { await api("/admin/delete", {id:a.id}); } catch (e) { $("amsg").textContent = "تعذر الحذف (" + e.message + ")"; }
         listAds();
       };
