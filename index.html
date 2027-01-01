@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playzora | ألعاب ومسابقات بجوائز</title>
-<meta name="description" content="Playzora تطبيق ويب للألعاب القصيرة ومسابقات السرعة، يمنح مكافآت صغيرة بعملة USDT ويتيح نشر حملات إعلانية.">
+<meta name="description" content="Playzora تطبيق ويب للألعاب القصيرة ومسابقات السرعة، يمنح مكافآت صغيرة بالدينار العراقي ويتيح نشر حملات إعلانية.">
 <script>
 // تسجيل الدخول بحساب Gmail. يُحمَّل قبل كود الصفحة
 const AUTH_API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
@@ -261,6 +261,25 @@ html:not(.authed) body{padding-bottom:24px}
 @keyframes askfade{from{opacity:0}}
 @keyframes askpop{from{opacity:0;transform:scale(.85) translateY(20px)}}
 @media (prefers-reduced-motion:reduce){.ask,.askcard{animation:none}}
+.giftcard{padding:28px 22px;border-radius:28px;background:linear-gradient(160deg,#37288a,#181240);border:1px solid #ffd76666;box-shadow:0 20px 50px #0009,0 0 30px #7b4dff44}
+.giftcard b{display:block;font-size:32px;color:#ffd766}
+#gbox{font-size:110px;line-height:1.3;filter:drop-shadow(0 0 22px #ffcb4599);animation:gfloat 1.6s ease-in-out infinite}
+#gbox.done{animation:none;filter:grayscale(.7);opacity:.6}
+#gclaim:disabled{opacity:.6}
+@keyframes gfloat{50%{transform:translateY(-12px) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){#gbox{animation:none}}
+#wbtns{display:flex;gap:10px}#wbtns[hidden]{display:none}
+#wbtns .btn{flex:1;padding:14px 6px}
+#tform input{direction:rtl;text-align:right}
+#form[hidden],#tform[hidden]{display:none}
+.nets{display:flex;gap:10px;margin:8px 0}
+.net{flex:1;padding:12px 6px;border-radius:18px;border:2px solid transparent;color:#fff;font:800 20px Cairo,sans-serif;opacity:.6;cursor:pointer}
+.net small{display:block;font-size:13px;user-select:none}
+#wallet .net small{user-select:none}
+.net.zain{background:linear-gradient(135deg,#16182b,#5b2a83)}
+.net.asia{background:linear-gradient(135deg,#d71f3b,#8f1028)}
+.net.on{opacity:1;border-color:#ffd766;box-shadow:0 0 16px #ffcb4588}
+#admin .row input{width:100%;padding:10px;margin:6px 0;border-radius:12px;border:0}
 </style>
 </head>
 <body>
@@ -276,8 +295,9 @@ html:not(.authed) body{padding-bottom:24px}
     <h2>ما هو Playzora؟</h2>
     <ul>
       <li>🎮 <b>الألعاب:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، وأسئلة السرعة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
-      <li>💼 <b>المحفظة:</b> تعرض مكافآتك بعملة USDT. السحب على شبكة TON من 100 إلى 1000 USDT مرة واحدة شهرياً، وبعد موافقة الإدارة. لا يطلب التطبيق أي إيداع أو رهان.</li>
-      <li>📢 <b>الحملة الإعلانية:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (0.10 USDT لكل 100 مشاهدة).</li>
+      <li>💼 <b>المحفظة:</b> رصيدك بالدينار العراقي. سحب الرصيد إلى زين أثير أو آسيا سيل من 5,000 إلى 100,000 دينار مرة كل شهر، وشحن الرصيد اختياري بكارت. كلاهما بعد موافقة الإدارة، ولا يوجد أي رهان في الألعاب.</li>
+      <li>📢 <b>الحملة الإعلانية:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (100 دينار لكل 100 مشاهدة).</li>
+      <li>🎁 <b>الهدية اليومية:</b> 10 دنانير مجاناً كل 24 ساعة.</li>
       <li>👤 <b>الملف الشخصي:</b> اسمك وصورتك وبريدك ورقم حسابك.</li>
     </ul>
   </div>
@@ -288,7 +308,7 @@ html:not(.authed) body{padding-bottom:24px}
   </div>
 
   <div class="card" dir="ltr" lang="en" style="text-align:left">
-    <b>About Playzora:</b> a web app with short casual games and speed quizzes that gives small USDT rewards and lets users publish ad campaigns. Google Sign-In is used only to create your account, save your balance and results, and show your profile.
+    <b>About Playzora:</b> a web app with short casual games and speed quizzes that gives small rewards in Iraqi dinar and lets users publish ad campaigns. Google Sign-In is used only to create your account, save your balance and results, and show your profile.
   </div>
 
   </details>
@@ -302,25 +322,25 @@ html:not(.authed) body{padding-bottom:24px}
   <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button class="item" style="margin-bottom:22px" onclick="show('zig')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 68L52 50 24 32 50 12" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="12" r="9" fill="#ffcb45"/></svg>
-    <span>كرة الزگزاك<small>اجمع 100 واربح 0.05 USDT</small></span>
+    <span>كرة الزگزاك<small>اجمع 100 واربح 50 دينار</small></span>
   </button>
   <button class="item" onclick="show('car')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="23" y="10" width="30" height="56" rx="10" fill="#ffcb45"/><rect x="28" y="24" width="20" height="14" rx="3" fill="#221a4d"/></svg>
-    <span>سباق السيارات<small>اصمد واربح 0.05 USDT</small></span>
+    <span>سباق السيارات<small>اصمد واربح 50 دينار</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('snake')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M14 58h30V40H24V22h28" fill="none" stroke="#4ade80" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="22" r="8" fill="#4ade80"/><circle cx="59" cy="19" r="2" fill="#000"/><circle cx="62" cy="54" r="5" fill="#ff8fa3"/></svg>
-    <span>لعبة الحية<small>كل 100 دودة واربح 0.05 USDT</small></span>
+    <span>لعبة الحية<small>كل 100 دودة واربح 50 دينار</small></span>
   </button>
   <button class="item" style="margin-top:22px" onclick="show('quiz')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="#7b4dff" stroke="#ffd766" stroke-width="3"/><path d="M42 12L22 42h13l-3 22 22-32H40z" fill="#ffcb45"/></svg>
-    <span>أسئلة السرعة<small>10 أسئلة صحيحة واربح 0.05 USDT</small></span>
+    <span>أسئلة السرعة<small>10 أسئلة صحيحة واربح 50 دينار</small></span>
   </button>
 </div>
 
 <div id="car" class="page">
   <canvas id="cc" width="360" height="480"></canvas>
-  <p>المس يمين أو يسار الطريق للانتقال. اصمد 15 دقيقة لتربح 0.05 USDT</p>
+  <p>المس يمين أو يسار الطريق للانتقال. اصمد 15 دقيقة لتربح 50 دينار</p>
 </div>
 
 <div id="zig" class="page">
@@ -352,19 +372,42 @@ html:not(.authed) body{padding-bottom:24px}
   <div id="wallet">
     <div id="balrow"><span>رصيد حسابك :</span> <b id="bal">...</b></div>
     <small>آيدي حسابك : <span id="uid" dir="ltr">—</span> <button id="copyid" type="button" onclick="copyId()">📋 نسخ</button></small>
-    <button id="wopen" class="btn" onclick="wform(true)">💸 سحب</button>
-    <button id="wclose" class="btn" aria-label="إغلاق السحب" onclick="wform(false)" hidden>✕</button>
+    <div id="wbtns">
+      <button id="wopen" class="btn" onclick="wform('w')">💸 سحب الرصيد</button>
+      <button id="topen" class="btn" onclick="wform('t')">➕ شحن الرصيد</button>
+    </div>
+    <button id="wclose" class="btn" aria-label="إغلاق" onclick="wform('')" hidden>✕</button>
     <div id="form" hidden>
-      <p>السحب عبر USDT (شبكة TON)</p>
-      <input id="code" maxlength="64" placeholder="عنوان محفظتك USDT (شبكة TON)" aria-label="عنوان محفظة TON" autocomplete="off" spellcheck="false">
-      <input id="amount" inputmode="decimal" placeholder="المبلغ من 100 إلى 1000 USDT" aria-label="المبلغ بعملة USDT">
+      <p>سحب الرصيد إلى هاتفك</p>
+      <div class="nets" data-for="w">
+        <button type="button" class="net zain" data-net="zain">Zain<small>زين أثير</small></button>
+        <button type="button" class="net asia" data-net="asia">Asiacell<small>آسيا سيل</small></button>
+      </div>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="16" placeholder="رقم الهاتف 07XXXXXXXXX" aria-label="رقم الهاتف" autocomplete="tel">
+      <input id="amount" inputmode="numeric" placeholder="المبلغ من 5,000 إلى 100,000 دينار" aria-label="المبلغ بالدينار">
       <button id="sendw" class="btn" onclick="withdraw()">إرسال الطلب</button>
-    <div class="row"><small>📌 ملاحظات:
-• أعلى حد للسحب 1000 USDT
-• أقل حد للسحب 100 USDT
-• السحب مرة واحدة في الشهر</small></div>
+      <div class="row"><small>📌 ملاحظات:
+• سحب الرصيد مرة كل شهر
+• أقل حد للتحويل 5,000 دينار
+• أعلى حد للتحويل 100,000 دينار</small></div>
       <h3>سجل السحوبات</h3>
       <div id="history"></div>
+    </div>
+    <div id="tform" hidden>
+      <p>شحن الرصيد بكارت</p>
+      <div class="nets" data-for="t">
+        <button type="button" class="net zain" data-net="zain">Zain<small>زين أثير</small></button>
+        <button type="button" class="net asia" data-net="asia">Asiacell<small>آسيا سيل</small></button>
+      </div>
+      <input id="card" inputmode="numeric" maxlength="30" placeholder="رقم الرصيد (رقم الكارت)" aria-label="رقم كارت الرصيد" autocomplete="off">
+      <input id="tamount" inputmode="numeric" placeholder="كمية الرصيد بالدينار" aria-label="كمية الرصيد بالدينار">
+      <button id="sendt" class="btn" onclick="topup()">إرسال الكارت</button>
+      <div class="row"><small>📌 ملاحظات:
+• يضاف الرصيد إلى محفظتك بعد تأكيد الإدارة
+• من 1,000 إلى 100,000 دينار
+• لا تستعمل الكارت بعد إرساله</small></div>
+      <h3>سجل الشحن</h3>
+      <div id="thistory"></div>
     </div>
     <p id="wmsg"></p>
   </div>
@@ -372,12 +415,22 @@ html:not(.authed) body{padding-bottom:24px}
 
 <div id="promo" class="page">
   <div class="row"><small>📌 ملاحظات:
-• كل 100 مشاهدة = 0.10 USDT تُخصم من محفظتك
+• كل 100 مشاهدة = 100 دينار تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
   <p class="money">💰 رصيدك<b id="pbal">...</b></p>
   <div id="pform"></div>
   <h3>إعلاناتي</h3>
   <div id="plist"></div>
+</div>
+
+<div id="gift" class="page">
+  <div class="giftcard">
+    <div id="gbox" aria-hidden="true">🎁</div>
+    <b>10 دينار</b>
+    <p id="ginfo">هدية مجانية كل 24 ساعة</p>
+    <button type="button" id="gclaim" class="btn" onclick="claimGift()" disabled>...</button>
+    <p id="gtotal"></p>
+  </div>
 </div>
 
 <div id="profile" class="page">
@@ -395,13 +448,13 @@ html:not(.authed) body{padding-bottom:24px}
   <div class="tabs">
     <button data-tab="swallet" onclick="tab('swallet')">💼 تحكم المحفظة</button>
     <button data-tab="sads" onclick="tab('sads')">📢 تحكم الحملات</button>
-    <button data-tab="sreq" onclick="tab('sreq')">💸 طلبات السحب</button>
+    <button data-tab="sreq" onclick="tab('sreq')">💸 الطلبات</button>
     <button data-tab="susers" onclick="tab('susers')">👥 المستخدمين</button>
     <button class="x" aria-label="إغلاق" onclick="$('panel').hidden = true">✕</button>
   </div>
   <div id="swallet" class="sec">
     <input id="buid" inputmode="numeric" placeholder="ID" aria-label="أيدي اللاعب">
-    <input id="bamount" inputmode="decimal" placeholder="0.00 USDT" aria-label="المبلغ بعملة USDT">
+    <input id="bamount" inputmode="numeric" placeholder="المبلغ بالدينار" aria-label="المبلغ بالدينار">
     <button class="btn" onclick="balance(0)">🔍 عرض الرصيد</button>
     <button class="btn" style="background:#1f9d55;color:#fff" onclick="balance(1)">➕ إضافة رصيد</button>
     <button class="btn" style="background:#d64545;color:#fff" onclick="balance(-1)">➖ خصم رصيد</button>
@@ -419,7 +472,7 @@ html:not(.authed) body{padding-bottom:24px}
   <input id="alink" aria-label="رابط الفتح">
   <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات" hidden>
   <div id="costrow">
-  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">0.10 USDT</b></p></div>
+  <div id="acost" hidden><p class="money">🏷 التكلفة<b id="pcost">100 دينار</b></p></div>
   <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">إضافة الإعلان</button>
@@ -443,6 +496,7 @@ html:not(.authed) body{padding-bottom:24px}
   <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
   <button type="button" data-nav="walletpage" onclick="show('walletpage')"><span>💼</span>المحفظة</button>
   <button type="button" data-nav="promo" onclick="show('promo')"><span>📢</span>الحملة الإعلانية</button>
+  <button type="button" data-nav="gift" onclick="show('gift')"><span>🎁</span>الهدية اليومية</button>
   <button type="button" data-nav="profile" onclick="show('profile')"><span>👤</span>الملف الشخصي</button>
 </nav>
 
@@ -458,7 +512,7 @@ html:not(.authed) body{padding-bottom:24px}
 
 <script>
 const $ = id => document.getElementById(id);
-const money = c => "\u2066" + (c/100).toFixed(2) + " USDT\u2069";
+const money = c => "\u2067" + Number(c).toLocaleString("en-US") + " دينار\u2069";
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 function show(id){
@@ -476,6 +530,7 @@ function show(id){
   if (id === "walletpage") loadWallet();
   if (id === "promo") { placeAdForm(true); myAds(); }
   if (id === "profile") loadProfile();
+  if (id === "gift") loadGift();
   if (id === "quiz") quizReset();
   if (id === "snake") { sn = newSnake(1); snakeDraw(); }
   if (id === "car") { cs = newCar(1); paint(); }
@@ -1175,7 +1230,7 @@ async function quizStart(){
 }
 
 // أقسام الشريط السفلي
-const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", profile:"👤 الملف الشخصي"};
+const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", gift:"🎁 الهدية اليومية", profile:"👤 الملف الشخصي"};
 // نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
 function placeAdForm(user){
   if (promo === user) return;
@@ -1186,6 +1241,36 @@ function placeAdForm(user){
   $("asave").textContent = user ? "نشر الإعلان" : "إضافة الإعلان";
   $("amsg").textContent = ""; $("asave").disabled = false;
 }
+// الهدية اليومية: العدّاد للعرض فقط، والخادم هو من يقرر
+let gtimer = 0;
+function giftShow(d){
+  clearInterval(gtimer);
+  $("gtotal").textContent = "رصيدك: " + money(d.points);
+  $("gbox").className = d.wait ? "done" : "";
+  $("gclaim").disabled = d.wait > 0;
+  if (!d.wait) { $("gclaim").textContent = "استلم هديتك"; $("ginfo").textContent = "هديتك جاهزة!"; return; }
+  const end = Date.now() + d.wait;
+  $("ginfo").textContent = d.won ? "🎉 مبروك! أضيفت الهدية إلى رصيدك" : "استلمت هديتك، عد لاحقاً";
+  const tick = () => {
+    const s = Math.ceil((end - Date.now()) / 1000);
+    if (s <= 0) { clearInterval(gtimer); loadGift(); return; }
+    $("gclaim").textContent = "⏳ " + [s/3600, s/60%60, s%60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
+  };
+  tick();
+  gtimer = setInterval(tick, 1000);
+}
+async function loadGift(){
+  clearInterval(gtimer);
+  $("gclaim").disabled = true; $("gclaim").textContent = "...";
+  try { giftShow(await api("/gift/info")); }
+  catch (e) { $("ginfo").textContent = "تعذر تحميل الهدية (" + e.message + ")"; }
+}
+async function claimGift(){
+  $("gclaim").disabled = true;
+  try { giftShow(await api("/gift/claim")); }
+  catch (e) { $("ginfo").textContent = "تعذر الاستلام (" + e.message + ")"; $("gclaim").disabled = false; }
+}
+
 async function loadProfile(){
   $("puid").textContent = Auth.uid || "—";
   $("pmail").textContent = Auth.email || "—";
@@ -1213,6 +1298,10 @@ async function loadWallet(){
   for (const w of d.history)
     row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
   if (!d.history.length) row($("history"), "لا توجد سحوبات بعد");
+  $("thistory").replaceChildren();
+  for (const t of d.topups || [])
+    row($("thistory"), money(t.amount) + " — " + names[t.status] + "\n" + NET_NAMES[t.net] + " — كارت ينتهي بـ " + t.last4 + "\n" + new Date(t.at).toLocaleString("ar-IQ"));
+  if (!(d.topups || []).length) row($("thistory"), "لا توجد عمليات شحن بعد");
 }
 async function copyId(){
   const id = $("uid").textContent.trim();
@@ -1228,21 +1317,54 @@ async function copyId(){
   $("copyid").textContent = ok ? "✅ تم النسخ" : "تعذر النسخ";
   setTimeout(() => $("copyid").textContent = "📋 نسخ", 1500);
 }
-function wform(open){ $("form").hidden = !open; $("wopen").hidden = open; $("wclose").hidden = !open; }
+const net = {w:"", t:""};
+const NET_NAMES = {zain:"زين أثير", asia:"آسيا سيل"};
+// يحوّل الأرقام العربية ويحذف الفواصل والفراغات
+const digits = t => t.replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[\s,٬،-]/g, "");
+const number = t => /^\d+$/.test(digits(t)) ? Number(digits(t)) : NaN;
+function wform(kind){
+  $("form").hidden = kind !== "w"; $("tform").hidden = kind !== "t";
+  $("wbtns").hidden = !!kind; $("wclose").hidden = !kind;
+  $("wmsg").textContent = "";
+}
+document.querySelectorAll(".net").forEach(b => b.onclick = () => {
+  const box = b.parentElement;
+  net[box.dataset.for] = b.dataset.net;
+  box.querySelectorAll(".net").forEach(x => x.classList.toggle("on", x === b));
+});
 async function withdraw(){
-  const code = $("code").value.trim();
-  const amount = Math.round(100 * Number($("amount").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660).replace(/[٫,]/, ".").replace("$", "")));
-  if (!/^[UE]Q[A-Za-z0-9_\-+\/]{46}$/.test(code) || !Number.isSafeInteger(amount) || amount < 1) { $("wmsg").textContent = "أدخل عنوان TON صحيحاً ومبلغاً"; return; }
-  if (amount < 10000 || amount > 100000) { $("wmsg").textContent = "المبلغ يجب أن يكون من 100 إلى 1000 USDT"; return; }
+  const say = t => $("wmsg").textContent = t;
+  const phone = digits($("phone").value), amount = number($("amount").value);
+  if (!net.w) return say("اختر الشبكة: زين أو آسيا سيل");
+  if (!(net.w === "zain" ? /^07[89]\d{8}$/ : /^077\d{8}$/).test(phone)) return say(net.w === "zain" ? "رقم زين يبدأ بـ 078 أو 079 ويتكون من 11 رقماً" : "رقم آسيا سيل يبدأ بـ 077 ويتكون من 11 رقماً");
+  if (!(amount >= 5000 && amount <= 100000)) return say("المبلغ يجب أن يكون من 5,000 إلى 100,000 دينار");
+  if (!await ask("تحويل " + money(amount) + " إلى " + NET_NAMES[net.w] + "\n" + phone, {icon:"💸", title:"تأكيد السحب", ok:"إرسال الطلب"})) return;
   $("sendw").disabled = true;
   try {
-    await api("/withdraw", {code, amount});
-    wform(false); $("amount").value = "";
-    $("wmsg").textContent = "⏳ تم إرسال طلبك، بانتظار الموافقة على السحب";
+    await api("/withdraw", {net:net.w, phone, amount});
+    wform(""); $("amount").value = "";
+    say("⏳ تم إرسال طلبك، بانتظار الموافقة على السحب");
   } catch (e) {
-    $("wmsg").textContent = e.message === "429" ? "السحب مرة واحدة في الشهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")";
+    say(e.message === "429" ? "سحب الرصيد مرة كل شهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")");
   }
   $("sendw").disabled = false;
+  loadWallet();
+}
+async function topup(){
+  const say = t => $("wmsg").textContent = t;
+  const card = digits($("card").value), amount = number($("tamount").value);
+  if (!net.t) return say("اختر الشبكة: زين أو آسيا سيل");
+  if (!/^\d{10,20}$/.test(card)) return say("رقم الكارت يتكون من 10 إلى 20 رقماً");
+  if (!(amount >= 1000 && amount <= 100000)) return say("كمية الرصيد من 1,000 إلى 100,000 دينار");
+  $("sendt").disabled = true;
+  try {
+    await api("/topup", {net:net.t, card, amount});
+    wform(""); $("card").value = ""; $("tamount").value = "";
+    say("⏳ تم إرسال الكارت، يضاف الرصيد بعد التأكيد");
+  } catch (e) {
+    say(e.message === "409" ? "هذا الكارت مرسل سابقاً أو لديك 3 طلبات بانتظار التأكيد" : "تعذر الإرسال (" + e.message + ")");
+  }
+  $("sendt").disabled = false;
   loadWallet();
 }
 async function myAds(){
@@ -1285,6 +1407,19 @@ async function loadAdmin(){
       box.append(b);
     }
   }
+  row($("admin"), "طلبات شحن الرصيد: " + d.topupRequests.length);
+  for (const t of d.topupRequests) {
+    const box = row($("admin"), "اللاعب: " + t.uid + " — " + NET_NAMES[t.net] + "\nرقم الكارت: " + t.card + "\nالمبلغ المطلوب: " + money(t.amount) + "\n");
+    const input = Object.assign(document.createElement("input"), {value:t.amount, inputMode:"numeric"});
+    input.setAttribute("aria-label", "المبلغ المضاف بالدينار");
+    box.append(input);
+    for (const [label, ok, color] of [["إضافة الرصيد",true,"#1f9d55"],["رفض",false,"#d64545"]]) {
+      const b = document.createElement("button");
+      b.textContent = label; b.style.background = color;
+      b.onclick = () => decideTopup(t, ok, number(input.value));
+      box.append(b);
+    }
+  }
 }
 function tab(id){
   if (id === "sads") placeAdForm(false);
@@ -1324,6 +1459,13 @@ function row(parent, text){
   d.className = "row"; d.textContent = text; parent.append(d);
   return d;
 }
+async function decideTopup(t, ok, amount){
+  if (ok && !(amount >= 1 && amount <= 1000000)) return ask("أدخل مبلغاً صحيحاً", {icon:"⚠️", ok:"حسناً", no:""});
+  if (!await ask(ok ? "إضافة " + money(amount) + " للاعب " + t.uid + "؟" : "رفض كارت اللاعب " + t.uid + "؟", {icon: ok ? "✅" : "⛔", danger:!ok})) return;
+  try { await api("/topup/decide", ok ? {id:t.id, ok, amount} : {id:t.id, ok}); }
+  catch (e) { ask("تعذر التنفيذ (" + e.message + ")", {icon:"⚠️", ok:"حسناً", no:""}); }
+  loadAdmin();
+}
 async function decide(w, ok){
   if (!await ask((ok ? "موافقة على " : "رفض ") + money(w.amount) + " للاعب " + w.uid + "؟", {icon: ok ? "✅" : "⛔", danger:!ok})) return;
   try { await api("/decide", {id:w.id, ok}); }
@@ -1333,12 +1475,11 @@ async function decide(w, ok){
 
 let bsending = false;
 async function balance(sign){
-  const digits = t => t.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0)-0x660);
   const uid = Number(digits($("buid").value));
-  const amount = Math.round(100 * Number(digits($("bamount").value).replace(/[٫,]/, ".").replace("$", "")));
+  const amount = number($("bamount").value);
   const say = t => $("bamsg").textContent = t;
   if (!Number.isSafeInteger(uid) || uid <= 0) return say("أدخل أيدي لاعب صحيحاً");
-  if (sign && !(amount > 0 && amount <= 100000)) return say("أدخل مبلغاً بين 0.01 و 1000 USDT");
+  if (sign && !(amount > 0 && amount <= 1000000)) return say("أدخل مبلغاً بين 1 و 1,000,000 دينار");
   if (bsending) return;
   if (sign && !await ask((sign > 0 ? "إضافة " : "خصم ") + money(amount) + (sign > 0 ? " إلى " : " من ") + uid + "؟", {icon:"💰", danger: sign < 0})) return;
   bsending = true;
@@ -1419,7 +1560,7 @@ adForm();
 
 let pbalance = null;
 function checkCost(){
-  $("pcost").textContent = money(Math.floor(Number($("aviews").value) / 10));
+  $("pcost").textContent = money(Math.floor(Number($("aviews").value)));
 }
 const NO_MONEY = "❌ رصيدك غير كافٍ لنشر الإعلان";
 let flashTimer = 0;
@@ -1489,7 +1630,7 @@ async function saveAd(){
   if (!/^https:\/\/\S+$/.test(open)) { $("amsg").textContent = label === "اتصال" ? "ضع رقم هاتف أو رابطاً يبدأ بـ https://" : "ضع رابطاً يبدأ بـ https://"; return; }
   if (type === "image" ? !file : !link && !file) { $("amsg").textContent = type === "image" ? "اختر صورة" : "اختر فيديو أو ضع رابطه"; return; }
   if (type === "video" && file && !link && file.size > 10000000) { $("amsg").textContent = "الفيديو أكبر من 10 ميغابايت"; return; }
-  if (promo && pbalance !== null && views / 10 > pbalance) return flash(NO_MONEY);
+  if (promo && pbalance !== null && views > pbalance) return flash(NO_MONEY);
   $("asave").disabled = true; $("amsg").textContent = "جارٍ الحفظ...";
   try {
     const media = type === "image" ? await shrink(file) : link || await uploadVideo(file);
