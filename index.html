@@ -291,6 +291,42 @@ body.play #bell{display:none}
 .askcard .note p{margin:0;font-size:11.5px}.askcard .note small{opacity:.65;font-size:9.5px}
 .loglist{margin:12px 0 4px;padding-right:20px;text-align:right;font-size:13.5px;line-height:1.9}.loglist li{margin:6px 0}
 .askcard .welcome{margin:12px 0 0;font-weight:800;color:#ffd766}
+.tabbar button{position:relative}
+.tabbar i,.stabs i,.ucard .count{min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:#e3173f;color:#fff;font:800 11px/18px Cairo,sans-serif;font-style:normal;text-align:center}
+.tabbar i{position:absolute;top:2px;left:12%}
+.tabbar i[hidden],.stabs i[hidden]{display:none}
+.stabs{display:flex;gap:5px;margin-bottom:10px}
+.stabs button{position:relative;flex:1;padding:9px 2px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0d;color:#c9c4f0;font:700 12px Cairo,sans-serif;cursor:pointer}
+.stabs button.on{background:#ffcb4522;border-color:#ffd766;color:#ffe08a}
+.stabs i{position:absolute;top:-7px;left:4px}
+#sq{width:100%;padding:13px 14px;border:0;border-radius:16px;font:500 15px Cairo,sans-serif}
+.ucard{display:flex;align-items:center;gap:8px;margin:8px 0;padding:9px 10px;border-radius:18px;background:#ffffff0f;border:1px solid #ffffff22;text-align:right}
+.ucard.tap{cursor:pointer}
+.av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#ffffff1a;border:2px solid #ffd766;font-size:22px}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{flex:1;min-width:0}.who b,.who small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.who small{opacity:.65;font-size:12px}
+.ucard button{flex:none;width:auto;padding:7px 11px;border:0;border-radius:12px;color:#fff;font:800 12px Cairo,sans-serif;cursor:pointer}
+.sgold{background:linear-gradient(135deg,#ffe27a,#ffb020);color:#221a4d!important}.sgreen{background:#1fa35f}.sred{background:#dc3b55}.sghost{background:#ffffff1a}
+.sent{opacity:.7}
+.av.big{width:110px;height:110px;margin:6px auto 10px;font-size:52px}
+.askcard .fname{display:block;font-size:22px}.askcard .fid{margin:2px 0 16px;color:#c9c4f0}
+.askcard button.askok{margin-top:12px}
+#chat{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;max-width:480px;margin:auto;background:#100c2a}
+#chat[hidden]{display:none}
+#chat header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1d1650;border-bottom:1px solid #ffffff1c}
+#chat header button{border:0;background:none;color:#fff;cursor:pointer;font:800 16px Cairo,sans-serif}
+#cback{font-size:22px!important;padding:4px 8px}
+#cwho{display:flex;align-items:center;gap:10px;flex:1;text-align:right}
+#cmsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px}
+.msg{position:relative;align-self:flex-end;max-width:80%;padding:7px 12px 7px 34px;border-radius:16px;background:#2b2366;text-align:right}
+.msg.mine{align-self:flex-start;background:linear-gradient(135deg,#6a4cd8,#4a32a8)}
+.msg p{margin:0;font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg small{opacity:.6;font-size:10px}
+.msg .del{position:absolute;left:0;bottom:0;width:32px;height:28px;padding:0;border:0;background:none;font-size:13px;opacity:.75;cursor:pointer}
+#cform{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+#ctext{flex:1;min-width:0;padding:13px 14px;border:0;border-radius:16px;font:500 15px Cairo,sans-serif}
+#cform button{border:0;border-radius:16px;padding:0 18px;background:linear-gradient(135deg,#ffe27a,#ffb020);color:#221a4d;font:800 15px Cairo,sans-serif;cursor:pointer}
+#cerr{padding:0 12px}
 .note.new{border-color:#ffd766;background:#ffcb4522}
 </style>
 </head>
@@ -457,6 +493,26 @@ body.play #bell{display:none}
   </div>
 </div>
 
+<div id="social" class="page">
+  <p id="smsg" class="err" role="alert"></p>
+  <button type="button" id="relog" class="btn" onclick="Auth.logout()" hidden>تسجيل الدخول مرة أخرى</button>
+  <div id="sbody">
+    <div class="stabs">
+      <button type="button" data-st="chats" onclick="stab('chats')">💬 الرسائل<i id="cchats" hidden></i></button>
+      <button type="button" data-st="reqs" onclick="stab('reqs')">📩 الطلبات<i id="creqs" hidden></i></button>
+      <button type="button" data-st="find" onclick="stab('find')">🔍 البحث</button>
+      <button type="button" data-st="sugg" onclick="stab('sugg')">✨ اقتراحات</button>
+    </div>
+    <div id="st-chats"></div>
+    <div id="st-reqs" hidden></div>
+    <div id="st-find" hidden>
+      <input id="sq" type="search" placeholder="ابحث عن صديق بالاسم أو الآيدي" aria-label="البحث عن صديق">
+      <div id="sres"></div>
+    </div>
+    <div id="st-sugg" hidden></div>
+  </div>
+</div>
+
 <div id="profile" class="page">
   <div class="card">
     <div id="avatar">؟</div>
@@ -468,12 +524,26 @@ body.play #bell{display:none}
   <button type="button" class="btn" onclick="Auth.logout()">🚪 تسجيل الخروج</button>
 </div>
 
+<div id="chat" hidden>
+  <header>
+    <button type="button" id="cback" aria-label="رجوع" onclick="closeChat(); loadSocial()">➜</button>
+    <button type="button" id="cwho" onclick="openFriend(chatWith)"></button>
+  </header>
+  <div id="cmsgs"></div>
+  <p id="cerr" class="err" role="alert"></p>
+  <form id="cform">
+    <input id="ctext" maxlength="500" placeholder="اكتب رسالة" aria-label="الرسالة" autocomplete="off">
+    <button>إرسال</button>
+  </form>
+</div>
+
 <button type="button" id="bell" aria-label="الإشعارات" onclick="openNotes()">🔔<span id="badge" hidden></span></button>
 <button type="button" id="logbtn" aria-label="سجل ملاحظات Playzora" onclick="openLog()">📋</button>
 
 <nav class="tabbar">
   <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
   <button type="button" data-nav="walletpage" onclick="show('walletpage')"><span>💼</span>المحفظة</button>
+  <button type="button" data-nav="social" onclick="show('social')"><span>👥</span>المجتمع<i id="sbadge" hidden></i></button>
   <button type="button" data-nav="promo" onclick="show('promo')"><span>📢</span>الحملة الإعلانية</button>
   <button type="button" data-nav="profile" onclick="show('profile')"><span>👤</span>الملف الشخصي</button>
 </nav>
@@ -511,6 +581,8 @@ function show(id){
   if (id === "walletpage") loadWallet();
   if (id === "promo") { myAds(); }
   if (id === "profile") loadProfile();
+  closeChat();
+  if (id === "social") { stab("chats"); loadSocial(); }
   if (id === "gift") { $("title").textContent = "🎁 الهدية اليومية"; loadGift(); }
   if (id === "quiz") quizReset();
   if (id === "snake") { sn = newSnake(1); snakeDraw(); }
@@ -1255,7 +1327,7 @@ async function quizStart(){
 }
 
 // أقسام الشريط السفلي
-const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", profile:"👤 الملف الشخصي"};
+const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", social:"👥 المجتمع", profile:"👤 الملف الشخصي"};
 // نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
 function row(parent, text){
   const d = document.createElement("div");
@@ -1408,6 +1480,145 @@ function openLog(){
   });
 }
 
+// ===== المجتمع =====
+let chatWith = null, chatTimer = 0, chatBusy = false, chatLast = "", sseq = 0, sqtimer = 0;
+const make = (tag, cls, text) => Object.assign(document.createElement(tag), {className:cls || "", textContent:text || ""});
+const sbtn = (text, cls, onclick) => Object.assign(make("button", cls, text), {type:"button", onclick});
+function avatar(u){
+  const box = make("span", "av");
+  if (u.picture) box.append(Object.assign(document.createElement("img"), {src:u.picture, alt:"", referrerPolicy:"no-referrer"}));
+  else box.textContent = "👤";
+  return box;
+}
+// بطاقة مستخدم: صورة واسم، ثم أزرار
+function userCard(u, sub, onopen, ...buttons){
+  const who = make("div", "who");
+  who.append(Object.assign(make("b", "", u.name), {dir:"auto"}));
+  if (sub) who.append(make("small", "", sub));
+  const card = make("div", "ucard");
+  card.append(avatar(u), who, ...buttons);
+  if (onopen) { card.classList.add("tap"); card.onclick = e => { if (!e.target.closest("button")) onopen(); }; card.tabIndex = 0; card.onkeydown = e => { if (e.key === "Enter") onopen(); }; }
+  return card;
+}
+const nothing = text => make("div", "row", text);
+function socialError(e){
+  const old = e.message === "409";
+  $("sbody").hidden = old; $("relog").hidden = !old;
+  $("smsg").textContent = old ? "سجّل الدخول مرة أخرى لتفعيل المجتمع باسمك وصورتك" : "تعذر التحميل (" + e.message + ")";
+}
+function stab(id){
+  document.querySelectorAll("[data-st]").forEach(b => b.classList.toggle("on", b.dataset.st === id));
+  for (const t of ["chats","reqs","find","sugg"]) $("st-" + t).hidden = t !== id;
+}
+async function socialAct(path, data){
+  $("smsg").textContent = "";
+  try { await api(path, data); }
+  catch (e) { $("smsg").textContent = e.message === "429" ? "لديك طلبات كثيرة معلقة" : e.message === "409" ? "يوجد طلب سابق مع هذا المستخدم" : "تعذر التنفيذ (" + e.message + ")"; }
+  await loadSocial(); search(); loadNotes();
+}
+const addButton = u => sbtn("➕ إضافة", "sgold", () => socialAct("/social/request", {uid:u.uid}));
+const replyButtons = u => [sbtn("قبول", "sgreen", () => socialAct("/social/respond", {uid:u.uid, ok:true})),
+                          sbtn("رفض", "sred", () => socialAct("/social/respond", {uid:u.uid, ok:false}))];
+async function loadSocial(){
+  try {
+    const d = await api("/social/home");
+    $("sbody").hidden = false; $("relog").hidden = true;
+    $("st-chats").replaceChildren(...d.friends.map(f => {
+      const card = userCard(f, f.last || "اضغط للمراسلة", () => openChat(f));
+      card.querySelector(".av").onclick = e => { e.stopPropagation(); openFriend(f); };
+      if (f.unread) card.append(make("i", "count", String(f.unread)));
+      card.append(sbtn("👤", "sghost", () => openFriend(f)));
+      return card;
+    }));
+    if (!d.friends.length) $("st-chats").append(nothing("لا يوجد أصدقاء بعد. ابحث عن صديق أو أضف من الاقتراحات"));
+    $("st-reqs").replaceChildren(...d.requests.map(u => userCard(u, "يريد إضافتك", null, ...replyButtons(u))));
+    if (!d.requests.length) $("st-reqs").append(nothing("لا توجد طلبات صداقة"));
+    $("st-sugg").replaceChildren(...d.suggestions.map(u => userCard(u, "", null, addButton(u))));
+    if (!d.suggestions.length) $("st-sugg").append(nothing("لا توجد اقتراحات حالياً"));
+    const unread = d.friends.reduce((n, f) => n + f.unread, 0);
+    for (const [el, n] of [["cchats", unread], ["creqs", d.requests.length]]) { $(el).textContent = n; $(el).hidden = !n; }
+  } catch (e) { socialError(e); }
+}
+async function search(){
+  const seq = ++sseq, q = digits($("sq").value) .match(/^\d+$/) ? digits($("sq").value) : $("sq").value.trim();
+  if (!q) return $("sres").replaceChildren();
+  try {
+    const d = await api("/social/search", {q});
+    if (seq !== sseq) return;
+    $("sres").replaceChildren(...d.users.map(u => userCard(u, "", u.state === "friend" ? () => openFriend(u) : null,
+      ...(u.state === "friend" ? [sbtn("مراسلة", "sgold", () => openChat(u))]
+        : u.state === "incoming" ? replyButtons(u)
+        : u.state === "sent" ? [make("small", "sent", "⏳ أُرسل الطلب")] : [addButton(u)]))));
+    if (!d.users.length) $("sres").append(nothing("لا يوجد مستخدم بهذا الاسم أو الآيدي"));
+  } catch (e) { socialError(e); }
+}
+$("sq").oninput = () => { clearTimeout(sqtimer); sqtimer = setTimeout(search, 400); };
+
+// صفحة الصديق: الصورة والاسم والآيدي فقط
+function openFriend(u){
+  sheet("", (card, done) => {
+    card.querySelector("b").remove();
+    const face = avatar(u); face.classList.add("big");
+    card.append(face, make("b", "fname", u.name), make("p", "fid", "آيدي: " + u.uid),
+      sbtn("💬 مراسلة", "askok", () => { done(); openChat(u); }),
+      sbtn("إلغاء الصداقة", "askok danger", async () => {
+        done();
+        if (!await ask("إلغاء صداقة " + u.name + "؟ ستُحذف المحادثة بينكما.", {icon:"💔", title:"إلغاء الصداقة", ok:"إلغاء الصداقة", no:"رجوع", danger:true})) return;
+        closeChat();
+        socialAct("/social/unfriend", {uid:u.uid});
+      }));
+  });
+}
+function openChat(u){
+  chatWith = u; chatLast = "";
+  $("cwho").replaceChildren(avatar(u), make("b", "", u.name));
+  $("cmsgs").replaceChildren(nothing("..."));
+  $("cerr").textContent = ""; $("ctext").value = "";
+  $("chat").hidden = false;
+  loadChat();
+  clearInterval(chatTimer);
+  chatTimer = setInterval(() => { if (!document.hidden) loadChat(); }, 4000);
+}
+function closeChat(){ clearInterval(chatTimer); chatWith = null; $("chat").hidden = true; }
+async function loadChat(){
+  const u = chatWith;
+  if (!u || chatBusy) return;
+  chatBusy = true;
+  try {
+    const d = await api("/social/chat", {uid:u.uid});
+    const key = d.messages.map(m => m.id).join();
+    if (chatWith === u && key !== chatLast) {
+      chatLast = key;
+      const box = $("cmsgs");
+      box.replaceChildren(...d.messages.map(m => {
+        const mine = m.sender !== u.uid;
+        const b = make("div", mine ? "msg mine" : "msg");
+        b.append(make("p", "", m.text), make("small", "", new Date(m.at).toLocaleTimeString("ar-IQ", {hour:"2-digit", minute:"2-digit"})),
+          sbtn("🗑", "del", async () => {
+            if (!await ask(mine ? "حذف الرسالة من عندكما؟" : "حذف الرسالة من عندك؟", {icon:"🗑️", title:"حذف الرسالة", ok:"حذف", danger:true})) return;
+            try { await api("/social/delete", {id:m.id}); } catch (e) { $("cerr").textContent = "تعذر الحذف (" + e.message + ")"; }
+            chatLast = ""; loadChat();
+          }));
+        b.lastChild.setAttribute("aria-label", "حذف الرسالة");
+        return b;
+      }));
+      if (!d.messages.length) box.append(nothing("ابدأ المحادثة 👋"));
+      box.scrollTop = box.scrollHeight;
+    }
+  } catch (e) {
+    if (chatWith === u) $("cerr").textContent = e.message === "403" ? "لم تعودا أصدقاء" : "تعذر التحميل (" + e.message + ")";
+  }
+  chatBusy = false;
+}
+$("cform").onsubmit = async e => {
+  e.preventDefault();
+  const u = chatWith, text = $("ctext").value.trim();
+  if (!u || !text) return;
+  $("ctext").value = ""; $("cerr").textContent = "";
+  try { await api("/social/send", {uid:u.uid, text}); chatLast = ""; await loadChat(); }
+  catch (err) { $("ctext").value = text; $("cerr").textContent = err.message === "429" ? "أرسلت رسائل كثيرة، انتظر قليلاً" : err.message === "403" ? "لم تعودا أصدقاء" : "تعذر الإرسال (" + err.message + ")"; }
+};
+
 // الإشعارات
 let notes = [];
 async function loadNotes(){
@@ -1417,6 +1628,8 @@ async function loadNotes(){
     notes = d.notes || [];
     $("badge").textContent = d.unread > 9 ? "9+" : d.unread || "";
     $("badge").hidden = !d.unread;
+    $("sbadge").textContent = d.social > 9 ? "9+" : d.social || "";
+    $("sbadge").hidden = !d.social;
   } catch (e) {}
 }
 async function openNotes(){
