@@ -264,7 +264,9 @@ html:not(.authed) body{padding-bottom:24px}
 #wallet .net small{display:block;font-size:16px;opacity:1;user-select:none}
 .net.on{background:linear-gradient(135deg,#ffe27a,#ffb020);color:#1b1440;box-shadow:0 0 18px #ffcb45aa}
 #form select,#tform select{width:100%;padding:16px;margin:8px 0;border:0;border-radius:16px;background:#fff;color:#221a4d;font:700 17px Cairo,sans-serif}
-#bell{position:absolute;top:12px;right:12px;z-index:6;width:44px;height:44px;padding:0;border:1px solid #ffd766;border-radius:50%;background:#000a;font-size:21px;cursor:pointer}
+#bell[hidden],#logbtn[hidden]{display:none}
+#logbtn{position:absolute;top:12px;left:54px;z-index:6;width:38px;height:38px;padding:0;border:1px solid #ffd766;border-radius:50%;background:#000a;font-size:18px;cursor:pointer}
+#bell{position:absolute;top:12px;left:10px;z-index:6;width:38px;height:38px;padding:0;border:1px solid #ffd766;border-radius:50%;background:#000a;font-size:18px;cursor:pointer}
 body.play #bell{display:none}
 #badge{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:12px;background:#e3173f;color:#fff;font:800 11px/20px Cairo,sans-serif}
 #badge[hidden]{display:none}
@@ -286,8 +288,10 @@ body.play #bell{display:none}
 #gift .giftcard{background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:1.5px solid #ffffff4d;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff55,0 20px 50px #0007,0 0 40px #ff5c9a33}
 #gift #gclaim{background:linear-gradient(135deg,#ffb45a55,#ff4f8b55);border:1.5px solid #ffffff66;color:#fff}
 @media (prefers-reduced-motion:reduce){.item.giftbtn svg{animation:none}}
-.note{margin:8px 0;padding:10px 14px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff22;font-size:14px}
-.note p{margin:0}.note small{opacity:.65;font-size:11px}
+.note{margin:5px 0;padding:5px 10px;border-radius:10px;background:#ffffff10;border:1px solid #ffffff22;font-size:11.5px;line-height:1.6}
+.askcard .note p{margin:0;font-size:11.5px}.askcard .note small{opacity:.65;font-size:9.5px}
+.loglist{margin:12px 0 4px;padding-right:20px;text-align:right;font-size:13.5px;line-height:1.9}.loglist li{margin:6px 0}
+.askcard .welcome{margin:12px 0 0;font-weight:800;color:#ffd766}
 .note.new{border-color:#ffd766;background:#ffcb4522}
 </style>
 </head>
@@ -422,7 +426,7 @@ body.play #bell{display:none}
   <div class="row"><small>📌 ملاحظات:
 • كل 100 مشاهدة = 100 دينار تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
-  <p class="money">💰 رصيدك<b id="pbal">...</b></p>
+  <p class="money">💰 رصيد حسابك :<b id="pbal">...</b></p>
   <div id="pform">
   <div id="adform">
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
@@ -431,9 +435,9 @@ body.play #bell{display:none}
   <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
   <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
   <input id="alink" aria-label="رابط الفتح">
-  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" value="100" aria-label="عدد المشاهدات" placeholder="عدد المشاهدات">
+  <input id="aviews" type="number" inputmode="numeric" min="100" step="100" aria-label="عدد المشاهدات" placeholder="اكتب عدد المشاهدات">
   <div id="costrow">
-  <div id="acost"><p class="money">🏷 التكلفة<b id="pcost">100 دينار</b></p></div>
+  <div id="acost"><p class="money">🏷 تكلفة اعلانك :<b id="pcost">0 دينار</b></p></div>
   <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">نشر الإعلان</button>
@@ -466,6 +470,7 @@ body.play #bell{display:none}
 </div>
 
 <button type="button" id="bell" aria-label="الإشعارات" onclick="openNotes()">🔔<span id="badge" hidden></span></button>
+<button type="button" id="logbtn" aria-label="سجل ملاحظات Playzora" onclick="openLog()">📋</button>
 
 <nav class="tabbar">
   <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
@@ -498,6 +503,9 @@ function show(id){
     document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === id));
     try { history.replaceState(null, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
   }
+  // أيقونتا الإشعارات والسجل في صفحة الألعاب فقط
+  $("bell").hidden = $("logbtn").hidden = id !== "games";
+  if (id === "games") loadNotes();
   running = false; stopCar(); stopSnake(); stopQuiz();
   document.body.classList.toggle("play", !(id in TABS));
   scrollTo(0, 0);
@@ -1404,6 +1412,23 @@ function pretty(select){
 }
 pretty($("amount")); pretty($("tamount"));
 
+// سجل ملاحظات Playzora
+const LOG = [
+  "كل لعبة يمكنك لعبها مرة واحدة في اليوم.",
+  "يمكنك تخطي حدود اللعب اليومي من خلال مشاهدة الإعلانات.",
+  "يمكنك إضافة إعلانك ليشاهده المستخدمون داخل الألعاب.",
+  "يظهر إعلانك سواء كان صورة أو فيديو عندما يقوم المستخدم بالضغط على مشاهدة الإعلان التي تمنحه الدخول للّعب مجدداً.",
+  "يمكنك تجميع الرصيد الذي تربحه من الألعاب وتحويله إلى رصيد آسيا أو أثير عبر رقم الهاتف.",
+  "يمكنك شحن الرصيد عبر رصيد الهاتف (آسيا أو أثير) واستخدامه لنشر إعلاناتك."
+];
+function openLog(){
+  sheet("📋 ملاحظات Playzora", card => {
+    const list = document.createElement("ol"); list.className = "loglist";
+    for (const text of LOG) list.append(Object.assign(document.createElement("li"), {textContent:text}));
+    card.append(list, Object.assign(document.createElement("p"), {className:"welcome", textContent:"أهلاً بك في تطبيق Playzora 🎉"}));
+  });
+}
+
 // الإشعارات
 let notes = [];
 async function loadNotes(){
@@ -1588,6 +1613,7 @@ async function previewAd(){
 }
 async function saveAd(){
   const views = Number($("aviews").value);
+  if (!views) return flash("❌ اكتب عدد المشاهدات");
   if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
   if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
   if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
@@ -1607,7 +1633,7 @@ async function saveAd(){
     const media = type === "image" ? await shrink(file) : link || await uploadVideo(file);
     await api("/promo/add", {type, media, link:open, label, views});
     $("amsg").textContent = "تم إرسال إعلانك للمراجعة";
-    $("afile").value = ""; $("amedia").value = ""; $("alink").value = ""; adForm();
+    $("afile").value = ""; $("amedia").value = ""; $("alink").value = ""; $("aviews").value = ""; checkCost(); adForm();
     myAds();
   } catch (e) {
     if (e.message === "409") flash(NO_MONEY);
