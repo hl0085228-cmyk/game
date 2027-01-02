@@ -219,6 +219,8 @@ body.play .tabbar{display:none}
 #profile .btn{display:block;box-sizing:border-box;width:100%;margin:12px 0;background:#ffffff0a;border:1.5px solid #ffd766;color:#ffe08a;box-shadow:none;text-decoration:none}
 #avatar{overflow:hidden}#avatar img{width:100%;height:100%;object-fit:cover}
 #pname2{font-size:20px;font-weight:800}
+.pedit{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.pedit>*{width:auto;margin:0;padding:8px 14px;border-radius:14px;color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer}
+.askcard input.pinput{direction:rtl;text-align:center}
 </style>
 <style>
 html.authed #landing{display:none}
@@ -539,6 +541,11 @@ body.play #bell{display:none}
   <div class="card">
     <div id="avatar">؟</div>
     <p id="pname2"></p>
+    <div class="pedit">
+      <button type="button" class="sghost" onclick="editName()">تغيير الاسم</button>
+      <label class="sghost">تغيير الصورة<input id="pfile" type="file" accept="image/*" hidden></label>
+    </div>
+    <p id="perr" class="err" role="alert"></p>
     <p id="pmail" dir="ltr">—</p>
     <p>آيدي حسابك : <b id="puid" dir="ltr">—</b> <button id="copyid" type="button" onclick="copyId()">نسخ</button></p>
     <p>رصيد حسابك : <b id="pmoney">...</b></p>
@@ -1399,9 +1406,16 @@ async function claimGift(){
 async function loadProfile(){
   $("puid").textContent = Auth.uid || "—";
   $("pmail").textContent = Auth.email || "—";
-  // الاسم والصورة من حساب Google
+  $("perr").textContent = "";
+  // نعرض المحفوظ في الجهاز فوراً ثم نحدّثه من الخادم
   let pr = {};
   try { pr = JSON.parse(localStorage.getItem("gm_profile")) || {}; } catch (e) {}
+  showProfile(pr);
+  api("/profile").then(d => { if (d.name) saveProfile(d); }).catch(() => {});
+  try { $("pmoney").textContent = money((await api("/me")).points); }
+  catch (e) { $("pmoney").textContent = "—"; }
+}
+function showProfile(pr){
   $("pname2").textContent = pr.name || "";
   $("avatar").textContent = (pr.name || Auth.email || "؟")[0];
   if (pr.picture) {
@@ -1409,9 +1423,45 @@ async function loadProfile(){
     img.src = pr.picture; img.alt = "صورتك"; img.referrerPolicy = "no-referrer";
     img.onload = () => $("avatar").replaceChildren(img);
   }
-  try { $("pmoney").textContent = money((await api("/me")).points); }
-  catch (e) { $("pmoney").textContent = "—"; }
 }
+function saveProfile(d){
+  const pr = {name:d.name, picture:d.picture};
+  try { localStorage.setItem("gm_profile", JSON.stringify(pr)); } catch (e) {}
+  showProfile(pr);
+}
+async function updateProfile(data){
+  $("perr").textContent = "";
+  try { saveProfile(await api("/profile", data)); }
+  catch (e) { $("perr").textContent = e.message === "403" ? "هذا الاسم غير مسموح" : e.message === "400" && data.name !== undefined ? "الاسم من 2 إلى 30 حرفاً" : "تعذر الحفظ (" + e.message + ")"; }
+}
+function editName(){
+  sheet("تغيير الاسم", (card, done) => {
+    const input = Object.assign(document.createElement("input"), {maxLength:30, value:$("pname2").textContent, dir:"auto", placeholder:"اكتب اسمك"});
+    input.setAttribute("aria-label", "الاسم الجديد");
+    input.className = "pinput";
+    card.append(input, sbtn("حفظ", "askok", () => { done(); updateProfile({name:input.value}); }));
+  });
+}
+// نقص الصورة مربعة ونصغّرها قبل الإرسال
+$("pfile").onchange = async () => {
+  const file = $("pfile").files[0];
+  $("pfile").value = "";
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const c = Object.assign(document.createElement("canvas"), {width:160, height:160});
+    const side = Math.min(img.naturalWidth, img.naturalHeight), x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 160, 160);
+    x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 160, 160);
+    let q = .85, picture = c.toDataURL("image/jpeg", q);
+    while (picture.length > 40000 && q > .3) picture = c.toDataURL("image/jpeg", q -= .15);
+    await updateProfile({picture});
+  } catch (e) { $("perr").textContent = "تعذر قراءة الصورة، اختر صورة أخرى"; }
+  finally { URL.revokeObjectURL(url); }
+};
 async function loadWallet(){
   let d;
   try { d = await api("/me"); }
