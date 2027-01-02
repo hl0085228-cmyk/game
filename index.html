@@ -443,8 +443,8 @@ body.play #bell{display:none}
   <div id="wallet">
     <div id="balrow"><span>رصيد حسابك :</span> <b id="bal">...</b></div>
     <div id="wbtns">
-      <button id="wopen" class="btn" onclick="wform('w')">سحب الرصيد 💸</button>
-      <button id="topen" class="btn" onclick="wform('t')">شحن الرصيد ➕</button>
+      <button id="wopen" class="btn" onclick="wform('w')">سحب الرصيد</button>
+      <button id="topen" class="btn" onclick="wform('t')">شحن الرصيد</button>
     </div>
     <button id="wclose" class="btn" aria-label="إغلاق" onclick="wform('')" hidden>✕</button>
     <div id="form" hidden>
@@ -481,7 +481,7 @@ body.play #bell{display:none}
   <div class="row"><small>ملاحظات 📌:
 • كل 100 مشاهدة = 100 دينار تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
-  <p class="money">رصيد حسابك 💰 :<b id="pbal">...</b></p>
+  <p class="money">رصيد حسابك :<b id="pbal">...</b></p>
   <div id="pform">
   <div id="adform">
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
@@ -492,7 +492,7 @@ body.play #bell{display:none}
   <input id="alink" aria-label="رابط الفتح">
   <input id="aviews" type="number" inputmode="numeric" min="100" step="100" aria-label="عدد المشاهدات" placeholder="اكتب عدد المشاهدات">
   <div id="costrow">
-  <div id="acost"><p class="money">تكلفة إعلانك 🏷 :<b id="pcost">0 دينار</b></p></div>
+  <div id="acost"><p class="money">تكلفة إعلانك :<b id="pcost">0 دينار</b></p></div>
   <button id="apreview" type="button" class="btn" onclick="previewAd()">معاينة إعلاني 👁</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">نشر الإعلان</button>
@@ -524,7 +524,7 @@ body.play #bell{display:none}
       <div id="chatlist"></div>
     </div>
     <div id="st-reqs" hidden>
-      <button type="button" id="sback" onclick="stab('chats')">رجوع إلى الدردشات ⬅</button>
+      <button type="button" id="sback" onclick="stab('chats')" aria-label="رجوع">➡</button>
       <div class="stabs">
         <button type="button" data-rt="req" onclick="rtab('req')">طلبات جديدة 📩<i id="creqs2" hidden></i></button>
         <button type="button" data-rt="sugg" onclick="rtab('sugg')">الاقتراحات ✨</button>
@@ -548,7 +548,7 @@ body.play #bell{display:none}
 
 <div id="chat" hidden>
   <header>
-    <button type="button" id="cback" aria-label="رجوع" onclick="closeChat(); loadSocial()">➜</button>
+    <button type="button" id="cback" aria-label="رجوع" onclick="closeChat(); loadSocial()">➡</button>
     <button type="button" id="cwho" onclick="openFriend(chatWith)"></button>
   </header>
   <div id="cmsgs"></div>
@@ -577,7 +577,7 @@ body.play #bell{display:none}
   <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
 
-<button id="back" class="btn" onclick="show('games')" hidden>رجوع ⬅</button>
+<button id="back" class="btn" aria-label="رجوع" onclick="show('games')" hidden>➡</button>
 
 
 <script>
