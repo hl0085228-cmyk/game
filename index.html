@@ -27,7 +27,7 @@ const Auth = (() => {
     fetch(AUTH_API + "/config").then(r => r.json()).then(c => {
       if (!c.clientId) return fail("حدّث worker.js في الخادم");
       const s = document.createElement("script");
-      s.src = "https://accounts.google.com/gsi/client";
+      s.src = "https://accounts.google.com/gsi/client?hl=ar";
       s.onerror = () => fail("تعذر تحميل خدمة Google");
       s.onload = () => {
         google.accounts.id.initialize({client_id: c.clientId, callback: async r => {
@@ -334,13 +334,13 @@ body.play #bell{display:none}
 .tabbar .on{background:linear-gradient(160deg,#ffd7664d,#ff5c9a1f);box-shadow:inset 0 0 0 1px #ffd766,inset 0 1px 0 #ffffff66,0 0 16px #ffcb4566}
 .tabbar span{height:27px;display:flex;align-items:center;justify-content:center}
 .tabbar .cicon{width:29px;height:29px;filter:drop-shadow(0 0 5px #37e0d088)}
-#title .cicon{width:34px;height:34px;vertical-align:middle;margin-inline-end:8px}
+#title .cicon{width:34px;height:34px;vertical-align:middle;margin-inline-start:10px}
 .ucard,#reqbtn,#sback,#sq{background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff33;box-shadow:inset 0 1px 0 #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#sq{direction:rtl;text-align:right;color:#fff;margin:0 0 8px}
+#sq{display:block;width:78%;margin:0 auto 10px;padding:6px 14px;border-radius:20px;direction:rtl;text-align:right;color:#fff;font-size:13px}
 #sq::placeholder{color:#c9c4f0}
 #reqbtn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-color:#ffd76666;border-radius:18px;color:#ffe08a;font:800 14px Cairo,sans-serif;text-align:right;cursor:pointer}
 #reqbtn[hidden]{display:none}
-#reqbtn span{font-size:22px}#reqbtn b{flex:1}#reqbtn em{font-style:normal;font-size:22px}
+#reqbtn span{font-size:20px}#reqbtn em{margin-inline-start:auto;font-style:normal;font-size:22px}
 #reqbtn i{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e3173f;color:#fff;font:800 11px/20px Cairo,sans-serif;font-style:normal;text-align:center}
 #reqbtn i[hidden]{display:none}
 #sback{display:block;width:auto;margin:0 0 4px auto;padding:7px 14px;border-radius:14px;color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer}
@@ -363,11 +363,11 @@ body.play #bell{display:none}
   <div class="card">
     <h2>ما هو Playzora؟</h2>
     <ul>
-      <li>🎮 <b>الألعاب:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، وأسئلة السرعة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
-      <li>💼 <b>المحفظة:</b> رصيدك بالدينار العراقي. سحب الرصيد إلى زين العراق أو آسيا سيل من 5,000 إلى 100,000 دينار مرة كل شهر، وشحن الرصيد اختياري بكارت. كلاهما بعد موافقة الإدارة، ولا يوجد أي رهان في الألعاب.</li>
-      <li>📢 <b>الحملة الإعلانية:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (100 دينار لكل 100 مشاهدة).</li>
-      <li>🎁 <b>الهدية اليومية:</b> 10 دنانير مجاناً كل 24 ساعة.</li>
-      <li>👤 <b>الملف الشخصي:</b> اسمك وصورتك وبريدك ورقم حسابك.</li>
+      <li><b>الألعاب 🎮:</b> كرة الزگزاك، سباق السيارات، لعبة الحية، وأسئلة السرعة. اللعب مجاني، ومشاهدة الإعلانات تمنح محاولات إضافية.</li>
+      <li><b>المحفظة 💼:</b> رصيدك بالدينار العراقي. سحب الرصيد إلى زين العراق أو آسيا سيل من 5,000 إلى 100,000 دينار مرة كل شهر، وشحن الرصيد اختياري بكارت. كلاهما بعد موافقة الإدارة، ولا يوجد أي رهان في الألعاب.</li>
+      <li><b>الترويج 📢:</b> انشر إعلان صورة أو فيديو، ويظهر للمستخدمين بعد مراجعته. التكلفة تُخصم من رصيدك (100 دينار لكل 100 مشاهدة).</li>
+      <li><b>الهدية اليومية 🎁:</b> 10 دنانير مجاناً كل 24 ساعة.</li>
+      <li><b>حسابي 👤:</b> اسمك وصورتك وبريدك ورقم حسابك.</li>
     </ul>
   </div>
 
@@ -382,12 +382,11 @@ body.play #bell{display:none}
 
   </details>
   <p><a href="https://hl0085228-cmyk.github.io/privacy/privacy.html">سياسة الخصوصية — Privacy Policy</a></p>
-  <details class="support"><summary>🛠️ الدعم الفني</summary><p><a href="mailto:hl0085228@gmail.com">hl0085228@gmail.com</a></p></details>
+  <details class="support"><summary>الدعم الفني 🛠️</summary><p><a href="mailto:hl0085228@gmail.com">hl0085228@gmail.com</a></p></details>
 </main>
 <h2 id="title">اختر لعبتك المفضلة</h2>
 
 <div id="games" class="page on">
-  <p style="margin:0 0 12px;color:#ff5a5a;font-size:13px;font-weight:800">يمكنك اللعب مرة واحدة كل يوم، يمكنك مشاهدة الإعلانات للاستمرار باللعب.</p>
   <button class="item giftbtn" style="margin-bottom:22px" onclick="show('gift')">
     <svg viewBox="0 0 76 76" aria-hidden="true"><text x="38" y="53" font-size="42" text-anchor="middle">🎁</text></svg>
     <span>الهدية اليومية<small>10 دنانير كل 24 ساعة</small></span>
@@ -444,8 +443,8 @@ body.play #bell{display:none}
   <div id="wallet">
     <div id="balrow"><span>رصيد حسابك :</span> <b id="bal">...</b></div>
     <div id="wbtns">
-      <button id="wopen" class="btn" onclick="wform('w')">💸 سحب الرصيد</button>
-      <button id="topen" class="btn" onclick="wform('t')">➕ شحن الرصيد</button>
+      <button id="wopen" class="btn" onclick="wform('w')">سحب الرصيد 💸</button>
+      <button id="topen" class="btn" onclick="wform('t')">شحن الرصيد ➕</button>
     </div>
     <button id="wclose" class="btn" aria-label="إغلاق" onclick="wform('')" hidden>✕</button>
     <div id="form" hidden>
@@ -479,22 +478,22 @@ body.play #bell{display:none}
 </div>
 
 <div id="promo" class="page">
-  <div class="row"><small>📌 ملاحظات:
+  <div class="row"><small>ملاحظات 📌:
 • كل 100 مشاهدة = 100 دينار تُخصم من محفظتك
 • يظهر إعلانك بعد الموافقة عليه</small></div>
-  <p class="money">💰 رصيد حسابك :<b id="pbal">...</b></p>
+  <p class="money">رصيد حسابك 💰 :<b id="pbal">...</b></p>
   <div id="pform">
   <div id="adform">
   <select id="atype" aria-label="نوع الإعلان"><option value="image">صورة</option><option value="video">فيديو</option></select>
-  <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">🔗 وضع رابط فيديو</option><option value="file">📱 اختيار فيديو من الجهاز</option></select>
-  <label class="btn" style="display:block"><span id="apick">🖼 اختيار صورة</span><input id="afile" type="file" accept="image/*" hidden></label>
+  <select id="vsource" aria-label="طريقة إضافة الفيديو" hidden><option value="">اختر: رابط أم من الجهاز؟</option><option value="link">وضع رابط فيديو 🔗</option><option value="file">اختيار فيديو من الجهاز 📱</option></select>
+  <label class="btn" style="display:block"><span id="apick">اختيار صورة 🖼</span><input id="afile" type="file" accept="image/*" hidden></label>
   <input id="amedia" placeholder="أو رابط فيديو: تيك توك، إنستا، يوتيوب" aria-label="رابط الفيديو" hidden>
   <select id="alabel" aria-label="زر الفتح"><option>تنزيل</option><option>عرض المزيد</option><option>مشاهدة</option><option value="اتصال">اتصل الآن</option></select>
   <input id="alink" aria-label="رابط الفتح">
   <input id="aviews" type="number" inputmode="numeric" min="100" step="100" aria-label="عدد المشاهدات" placeholder="اكتب عدد المشاهدات">
   <div id="costrow">
-  <div id="acost"><p class="money">🏷 تكلفة إعلانك :<b id="pcost">0 دينار</b></p></div>
-  <button id="apreview" type="button" class="btn" onclick="previewAd()">👁 معاينة إعلاني</button>
+  <div id="acost"><p class="money">تكلفة إعلانك 🏷 :<b id="pcost">0 دينار</b></p></div>
+  <button id="apreview" type="button" class="btn" onclick="previewAd()">معاينة إعلاني 👁</button>
   </div>
   <button id="asave" class="btn" onclick="saveAd()">نشر الإعلان</button>
   <p id="amsg"></p>
@@ -519,17 +518,19 @@ body.play #bell{display:none}
   <button type="button" id="relog" class="btn" onclick="Auth.logout()" hidden>تسجيل الدخول مرة أخرى</button>
   <div id="sbody">
     <div id="st-chats">
-      <input id="sq" type="search" placeholder="🔍 ابحث عن صديق بالاسم أو الآيدي" aria-label="البحث عن صديق">
-      <button type="button" id="reqbtn" onclick="stab('reqs')"><span>💌</span><b>طلبات الصداقة</b><i id="creqs" hidden></i><em>‹</em></button>
+      <input id="sq" type="search" placeholder="ابحث عن صديق 🔍" aria-label="البحث عن صديق">
+      <button type="button" id="reqbtn" onclick="stab('reqs')"><b>طلبات الصداقة</b><span>💌</span><i id="creqs" hidden></i><em>‹</em></button>
       <div id="sres" hidden></div>
       <div id="chatlist"></div>
     </div>
     <div id="st-reqs" hidden>
-      <button type="button" id="sback" onclick="stab('chats')">➜ رجوع إلى الدردشات</button>
-      <h3 class="shead">طلبات جديدة</h3>
+      <button type="button" id="sback" onclick="stab('chats')">رجوع إلى الدردشات ⬅</button>
+      <div class="stabs">
+        <button type="button" data-rt="req" onclick="rtab('req')">طلبات جديدة 📩<i id="creqs2" hidden></i></button>
+        <button type="button" data-rt="sugg" onclick="rtab('sugg')">الاقتراحات ✨</button>
+      </div>
       <div id="reqlist"></div>
-      <h3 class="shead">اقتراحات للأصدقاء</h3>
-      <div id="sugglist"></div>
+      <div id="sugglist" hidden></div>
     </div>
   </div>
 </div>
@@ -542,7 +543,7 @@ body.play #bell{display:none}
     <p>آيدي حسابك : <b id="puid" dir="ltr">—</b> <button id="copyid" type="button" onclick="copyId()">نسخ</button></p>
     <p>رصيد حسابك : <b id="pmoney">...</b></p>
   </div>
-  <button type="button" class="btn" onclick="Auth.logout()">🚪 تسجيل الخروج</button>
+  <button type="button" class="btn" onclick="Auth.logout()">تسجيل الخروج 🚪</button>
 </div>
 
 <div id="chat" hidden>
@@ -565,8 +566,8 @@ body.play #bell{display:none}
   <button type="button" class="on" data-nav="games" onclick="show('games')"><span>🎮</span>الألعاب</button>
   <button type="button" data-nav="walletpage" onclick="show('walletpage')"><span>💼</span>المحفظة</button>
   <button type="button" data-nav="social" onclick="show('social')"><span><svg class="cicon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="10" r="4.6" fill="#ff6fa8"/><path d="M13.5 26c0-5 3.5-8.5 8-8.5s8 3.5 8 8.5c0 1-.8 1.5-2 1.5h-12c-1.200 0-2-.5-2-1.500z" fill="#ff6fa8"/><circle cx="11.500" cy="11" r="5.500" fill="#37e0d0" stroke="#fff" stroke-width="1.300"/><path d="M2 27c0-6 4.200-9.500 9.500-9.500S21 21 21 27c0 1.200-1 1.800-2.300 1.800H4.300C3 28.800 2 28.200 2 27z" fill="#37e0d0" stroke="#fff" stroke-width="1.300"/><path d="M27.500 1.500l.9 2.100 2.100.9-2.100.9-.9 2.100-.9-2.100-2.100-.9 2.100-.9z" fill="#ffd766"/></svg></span>المجتمع<i id="sbadge" hidden></i></button>
-  <button type="button" data-nav="promo" onclick="show('promo')"><span>📢</span>الحملة الإعلانية</button>
-  <button type="button" data-nav="profile" onclick="show('profile')"><span>👤</span>الملف الشخصي</button>
+  <button type="button" data-nav="promo" onclick="show('promo')"><span>📢</span>الترويج</button>
+  <button type="button" data-nav="profile" onclick="show('profile')"><span>👤</span>حسابي</button>
 </nav>
 
 <div id="adview" hidden>
@@ -576,7 +577,7 @@ body.play #bell{display:none}
   <button id="adclose" aria-label="إغلاق الإعلان">✕</button>
 </div>
 
-<button id="back" class="btn" onclick="show('games')" hidden>⬅ رجوع</button>
+<button id="back" class="btn" onclick="show('games')" hidden>رجوع ⬅</button>
 
 
 <script>
@@ -590,7 +591,7 @@ function show(id){
   $("back").hidden = id in TABS;
   if (id in TABS) {
     $("title").textContent = TABS[id];
-    if (id === "social") $("title").prepend(document.querySelector(".cicon").cloneNode(true));
+    if (id === "social") $("title").append(document.querySelector(".cicon").cloneNode(true));
     document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === id));
     try { history.replaceState(null, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
   }
@@ -605,7 +606,7 @@ function show(id){
   if (id === "profile") loadProfile();
   closeChat();
   if (id === "social") { stab("chats"); loadSocial(); }
-  if (id === "gift") { $("title").textContent = "🎁 الهدية اليومية"; loadGift(); }
+  if (id === "gift") { $("title").textContent = "الهدية اليومية 🎁"; loadGift(); }
   if (id === "quiz") quizReset();
   if (id === "snake") { sn = newSnake(1); snakeDraw(); }
   if (id === "car") { cs = newCar(1); paint(); }
@@ -677,7 +678,7 @@ function ask(text, {icon="❓", title="تأكيد", ok="نعم", no="إلغاء"
 const ADS_BLOCK = "";
 let ads = null, adBusy = false;
 async function watchAd(game){
-  if (!await ask("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟", {icon:"🎬", title:"محاولة جديدة", ok:"▶️ شاهد الإعلان", no:"لاحقاً"})) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
+  if (!await ask("انتهت محاولتك المجانية لليوم. شاهد إعلاناً لتلعب مرة أخرى؟", {icon:"🎬", title:"محاولة جديدة", ok:"شاهد الإعلان ▶️", no:"لاحقاً"})) throw new Error("شاهد إعلاناً لتلعب مرة أخرى");
   let own;
   try { own = await api("/house/get", {game}); }
   catch (e) { throw new Error(e.message === "403" ? "بلغت حد إعلانات هذه اللعبة اليوم (10)" : "تعذر تحميل الإعلان"); }
@@ -721,8 +722,8 @@ async function fullLink(link){
     return link;
   }
 }
-const AD_ICON = {"تنزيل":"⬇️ ","عرض المزيد":"✨ ","مشاهدة":"▶️ ","اتصل الآن":"📞 "};
-function adText(label){ const t = label === "اتصال" ? "اتصل الآن" : label; return (AD_ICON[t] || "") + t; }
+const AD_ICON = {"تنزيل":" ⬇️","عرض المزيد":" ✨","مشاهدة":" ▶️","اتصل الآن":" 📞"};
+function adText(label){ const t = label === "اتصال" ? "اتصل الآن" : label; return t + (AD_ICON[t] || ""); }
 function openLink(url){
   const tg = window.Telegram?.WebApp;
   if (url.startsWith("https://t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url);
@@ -896,7 +897,7 @@ async function finish(){
   running = false; busy = true; loseSound();
   draw("جارٍ التحقق...");
   if (!id) draw("تدريب بلا ربح (" + why + ")");
-  else try { const d = await api("/finish", {id, taps}); draw(d.won ? "✅ ربحت " + money(d.won) : d.capped ? "بلغت حد الربح اليومي" : "لم تصل إلى 100\nالمس للإعادة"); }
+  else try { const d = await api("/finish", {id, taps}); draw(d.won ? "ربحت " + money(d.won) + " ✅" : d.capped ? "بلغت حد الربح اليومي" : "لم تصل إلى 100\nالمس للإعادة"); }
   catch (e) { draw("لم تُحتسب (" + e.message + ")"); }
   busy = false;
 }
@@ -1122,7 +1123,7 @@ async function endCar(){
   else try {
     const d = await api("/finish", {id:cid, taps:moves, game:"car"});
     if (won) [523,659,784].forEach((f,i) => setTimeout(() => beep(f,0.3), i*250));
-    paint(!won ? "انتهت! المس للإعادة" : d.won ? "🏆 ربحت " + money(d.won) : "بلغت حد الربح اليومي");
+    paint(!won ? "انتهت! المس للإعادة" : d.won ? "ربحت " + money(d.won) + " 🏆" : "بلغت حد الربح اليومي");
   } catch (e) { paint("لم تُحتسب (" + e.message + ")"); }
   cbusy = false;
 }
@@ -1241,7 +1242,7 @@ async function snakeEnd(){
   full ? winSound() : loseSound();
   snakeDraw("جارٍ التحقق...");
   if (!sid) snakeDraw("تدريب بلا ربح (" + swhy + ")");
-  else try { const d = await api("/finish", {id:sid, taps:smoves}); snakeDraw(d.won ? "✅ ربحت " + money(d.won) : d.capped ? "بلغت حد الربح اليومي" : "انتهت! المس للإعادة"); }
+  else try { const d = await api("/finish", {id:sid, taps:smoves}); snakeDraw(d.won ? "ربحت " + money(d.won) + " ✅" : d.capped ? "بلغت حد الربح اليومي" : "انتهت! المس للإعادة"); }
   catch (e) { snakeDraw("لم تُحتسب (" + e.message + ")"); }
   sbusy = false;
 }
@@ -1296,7 +1297,7 @@ function quizReset(){
 }
 function quizShow(q){
   qz.n = q.n; qz.locked = false; qz.end = Date.now() + q.ms;
-  $("qnum").textContent = "السؤال " + q.n + " من " + q.total + (["  🟢 سهل","  🟡 متوسط","  🔴 صعب"][q.level] || "");
+  $("qnum").textContent = "السؤال " + q.n + " من " + q.total + (["  سهل 🟢","  متوسط 🟡","  صعب 🔴"][q.level] || "");
   $("qtext").textContent = q.q;
   $("qopts").replaceChildren(...q.options.map((text, i) => {
     const b = document.createElement("button");
@@ -1330,9 +1331,9 @@ async function quizAnswer(choice){
   buttons[choice]?.classList.remove("pick");
   buttons[d.right]?.classList.add("good");
   if (!d.ok) buttons[choice]?.classList.add("bad");
-  if (!d.ok) { chime([392,294], 0.14); return quizEnd((d.late || choice < 0 ? "⏰ انتهى الوقت" : "❌ جواب خاطئ") + " — أجبت " + d.score + " من 10"); }
+  if (!d.ok) { chime([392,294], 0.14); return quizEnd((d.late || choice < 0 ? "انتهى الوقت ⏰" : "جواب خاطئ ❌") + " — أجبت " + d.score + " من 10"); }
   chime([784,1047], 0.14);
-  if (d.finished) { setTimeout(() => chime([523,659,784,1047,1319], 0.16), 300); return quizEnd(d.won ? "✅ ربحت " + money(d.won) : "أحسنت! بلغت حد الربح اليومي"); }
+  if (d.finished) { setTimeout(() => chime([523,659,784,1047,1319], 0.16), 300); return quizEnd(d.won ? "ربحت " + money(d.won) + " ✅" : "أحسنت! بلغت حد الربح اليومي"); }
   setTimeout(() => { if (qz === game) quizShow(d.next); }, 600);
 }
 async function quizStart(){
@@ -1349,7 +1350,7 @@ async function quizStart(){
 }
 
 // أقسام الشريط السفلي
-const TABS = {games:"اختر لعبتك المفضلة", walletpage:"💼 المحفظة", promo:"📢 الحملة الإعلانية", social:"المجتمع", profile:"👤 الملف الشخصي"};
+const TABS = {games:"اختر لعبتك المفضلة", walletpage:"المحفظة 💼", promo:"الترويج 📢", social:"المجتمع", profile:"حسابي 👤"};
 // نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
 function row(parent, text){
   const d = document.createElement("div");
@@ -1365,11 +1366,11 @@ function giftShow(d){
   $("gclaim").disabled = d.wait > 0;
   if (!d.wait) { $("gclaim").textContent = "استلم هديتك"; $("ginfo").textContent = "هديتك جاهزة!"; return; }
   const end = Date.now() + d.wait;
-  $("ginfo").textContent = d.won ? "🎉 مبروك! أضيفت الهدية إلى رصيدك" : "استلمت هديتك، عد لاحقاً";
+  $("ginfo").textContent = d.won ? "مبروك! أضيفت الهدية إلى رصيدك 🎉" : "استلمت هديتك، عد لاحقاً";
   const tick = () => {
     const s = Math.ceil((end - Date.now()) / 1000);
     if (s <= 0) { clearInterval(gtimer); loadGift(); return; }
-    $("gclaim").textContent = "⏳ " + [s/3600, s/60%60, s%60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
+    $("gclaim").textContent = [s/3600, s/60%60, s%60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":") + " ⏳";
   };
   tick();
   gtimer = setInterval(tick, 1000);
@@ -1407,7 +1408,7 @@ async function loadWallet(){
   try { d = await api("/me"); }
   catch (e) { $("bal").textContent = "—"; $("wmsg").textContent = "تعذر تحميل المحفظة (" + e.message + ")"; return; }
   $("bal").textContent = money(d.points);
-  const names = {pending:"⏳ بانتظار الموافقة", approved:"✅ تمت الموافقة", rejected:"❌ مرفوض"};
+  const names = {pending:"بانتظار الموافقة ⏳", approved:"تمت الموافقة ✅", rejected:"مرفوض ❌"};
   $("history").replaceChildren();
   for (const w of d.history)
     row($("history"), money(w.amount) + " — " + names[w.status] + "\nالعنوان: " + w.code + "\n" + new Date(w.at).toLocaleString("ar-IQ"));
@@ -1427,7 +1428,7 @@ async function copyText(text, button){
     ok = document.execCommand("copy"); a.remove();
   }
   const label = button.dataset.label || (button.dataset.label = button.textContent);
-  button.textContent = ok ? "✅ تم النسخ" : "تعذر النسخ";
+  button.textContent = ok ? "تم النسخ ✅" : "تعذر النسخ";
   setTimeout(() => button.textContent = label, 1500);
 }
 function copyId(){
@@ -1495,7 +1496,7 @@ const LOG = [
   "يمكنك شحن الرصيد عبر رصيد الهاتف (آسيا أو أثير) واستخدامه لنشر إعلاناتك."
 ];
 function openLog(){
-  sheet("📋 ملاحظات Playzora", card => {
+  sheet("ملاحظات Playzora 📋", card => {
     const list = document.createElement("ol"); list.className = "loglist";
     for (const text of LOG) list.append(Object.assign(document.createElement("li"), {textContent:text}));
     card.append(list, Object.assign(document.createElement("p"), {className:"welcome", textContent:"أهلاً بك في تطبيق Playzora 🎉"}));
@@ -1528,7 +1529,12 @@ function socialError(e){
   $("sbody").hidden = old; $("relog").hidden = !old;
   $("smsg").textContent = old ? "سجّل الدخول مرة أخرى لتفعيل المجتمع باسمك وصورتك" : "تعذر التحميل (" + e.message + ")";
 }
+function rtab(id){
+  document.querySelectorAll("[data-rt]").forEach(b => b.classList.toggle("on", b.dataset.rt === id));
+  $("reqlist").hidden = id !== "req"; $("sugglist").hidden = id !== "sugg";
+}
 function stab(id){
+  if (id === "reqs") rtab("req");
   for (const t of ["chats","reqs"]) $("st-" + t).hidden = t !== id;
 }
 async function socialAct(path, data){
@@ -1537,7 +1543,7 @@ async function socialAct(path, data){
   catch (e) { $("smsg").textContent = e.message === "429" ? "لديك طلبات كثيرة معلقة" : e.message === "409" ? "يوجد طلب سابق مع هذا المستخدم" : "تعذر التنفيذ (" + e.message + ")"; }
   await loadSocial(); search(); loadNotes();
 }
-const addButton = u => sbtn("➕ إضافة", "sgold", () => socialAct("/social/request", {uid:u.uid}));
+const addButton = u => sbtn("إضافة ➕", "sgold", () => socialAct("/social/request", {uid:u.uid}));
 const replyButtons = u => [sbtn("قبول", "sgreen", () => socialAct("/social/respond", {uid:u.uid, ok:true})),
                           sbtn("رفض", "sred", () => socialAct("/social/respond", {uid:u.uid, ok:false}))];
 async function loadSocial(){
@@ -1548,7 +1554,7 @@ async function loadSocial(){
       const card = userCard(f, f.last || "اضغط للمراسلة", () => openChat(f));
       card.querySelector(".av").onclick = e => { e.stopPropagation(); openFriend(f); };
       if (f.unread) card.append(make("i", "count", String(f.unread)));
-      card.append(sbtn("👤", "sghost", () => openFriend(f)));
+      card.append(Object.assign(sbtn("💬", "sghost", () => openChat(f)), {ariaLabel:"مراسلة"}));
       return card;
     }));
     if (!d.friends.length) $("chatlist").append(nothing("لا توجد دردشات بعد. ابحث عن صديق أو افتح طلبات الصداقة لرؤية الاقتراحات"));
@@ -1556,7 +1562,7 @@ async function loadSocial(){
     if (!d.requests.length) $("reqlist").append(nothing("لا توجد طلبات صداقة"));
     $("sugglist").replaceChildren(...d.suggestions.map(u => userCard(u, "", null, addButton(u))));
     if (!d.suggestions.length) $("sugglist").append(nothing("لا توجد اقتراحات حالياً"));
-    $("creqs").textContent = d.requests.length; $("creqs").hidden = !d.requests.length;
+    for (const el of [$("creqs"), $("creqs2")]) { el.textContent = d.requests.length; el.hidden = !d.requests.length; }
   } catch (e) { socialError(e); }
 }
 async function search(){
@@ -1570,7 +1576,7 @@ async function search(){
     $("sres").replaceChildren(...d.users.map(u => userCard(u, "", u.state === "friend" ? () => openFriend(u) : null,
       ...(u.state === "friend" ? [sbtn("مراسلة", "sgold", () => openChat(u))]
         : u.state === "incoming" ? replyButtons(u)
-        : u.state === "sent" ? [make("small", "sent", "⏳ أُرسل الطلب")] : [addButton(u)]))));
+        : u.state === "sent" ? [make("small", "sent", "أُرسل الطلب ⏳")] : [addButton(u)]))));
     if (!d.users.length) $("sres").append(nothing("لا يوجد مستخدم بهذا الاسم أو الآيدي"));
   } catch (e) { socialError(e); }
 }
@@ -1582,7 +1588,7 @@ function openFriend(u){
     card.querySelector("b").remove();
     const face = avatar(u); face.classList.add("big");
     card.append(face, make("b", "fname", u.name), make("p", "fid", "آيدي: " + u.uid),
-      sbtn("💬 مراسلة", "askok", () => { done(); openChat(u); }),
+      sbtn("مراسلة 💬", "askok", () => { done(); openChat(u); }),
       sbtn("إلغاء الصداقة", "askok danger", async () => {
         done();
         if (!await ask("إلغاء صداقة " + u.name + "؟ ستُحذف المحادثة بينكما.", {icon:"💔", title:"إلغاء الصداقة", ok:"إلغاء الصداقة", no:"رجوع", danger:true})) return;
@@ -1656,7 +1662,7 @@ async function loadNotes(){
 }
 async function openNotes(){
   await loadNotes();
-  sheet("🔔 الإشعارات", card => {
+  sheet("الإشعارات 🔔", card => {
     const list = document.createElement("div"); list.className = "notes";
     for (const n of notes) {
       const item = Object.assign(document.createElement("div"), {className:n.seen ? "note" : "note new"});
@@ -1674,7 +1680,7 @@ setInterval(() => { if (!document.hidden) loadNotes(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadNotes(); });
 async function withdraw(){
   const say = t => $("wmsg").textContent = t;
-  const err = t => { $("werr").textContent = "⚠️ " + t; $("werr").scrollIntoView({block:"nearest"}); };
+  const err = t => { $("werr").textContent = t + " ⚠️"; $("werr").scrollIntoView({block:"nearest"}); };
   $("werr").textContent = $("wmsg").textContent = "";
   const phone = digits($("phone").value), amount = Number($("amount").value);
   if (!net.w) return err("اختر الشبكة: زين أو آسيا سيل");
@@ -1685,7 +1691,7 @@ async function withdraw(){
   try {
     await api("/withdraw", {net:net.w, phone, amount});
     wform(""); $("amount").value = ""; $("amount").sync();
-    say("⏳ تم إرسال طلبك، بانتظار الموافقة على السحب");
+    say("تم إرسال طلبك، بانتظار الموافقة على السحب ⏳");
   } catch (e) {
     err(e.message === "429" ? "سحب الرصيد مرة كل شهر" : e.message === "409" ? "رصيدك لا يكفي أو لديك طلب بانتظار الموافقة" : "تعذر إرسال الطلب (" + e.message + ")");
   }
@@ -1694,7 +1700,7 @@ async function withdraw(){
 }
 async function topup(){
   const say = t => $("wmsg").textContent = t;
-  const err = t => { $("terr").textContent = "⚠️ " + t; $("terr").scrollIntoView({block:"nearest"}); };
+  const err = t => { $("terr").textContent = t + " ⚠️"; $("terr").scrollIntoView({block:"nearest"}); };
   $("terr").textContent = $("wmsg").textContent = "";
   const card = digits($("card").value), amount = Number($("tamount").value);
   if (!net.t) return err("اختر الشبكة: زين أو آسيا سيل");
@@ -1705,7 +1711,7 @@ async function topup(){
     await api("/topup", {net:net.t, card, amount});
     wform(""); $("tamount").value = ""; $("tamount").sync(); $("card").value = "";
     const sent = "تم إرسال الكارت، سيتم تحويل الرصيد إلى محفظتك بعد الموافقة عليه";
-    say("✅ " + sent);
+    say(sent + " ✅");
     ask(sent, {icon:"✅", title:"تم الإرسال", ok:"حسناً", no:""});
   } catch (e) {
     err(e.message === "409" ? "هذا الكارت مرسل سابقاً أو لديك 3 طلبات بانتظار التأكيد" : "تعذر الإرسال (" + e.message + ")");
@@ -1720,7 +1726,7 @@ async function myAds(){
     pbalance = d.points; checkCost();
     $("plist").replaceChildren();
     for (const a of d.ads) {
-      const state = a.status === "pending" ? "⏳ بانتظار الموافقة" : a.views >= a.target ? "✅ اكتمل" : "🟢 يعمل";
+      const state = a.status === "pending" ? "بانتظار الموافقة ⏳" : a.views >= a.target ? "اكتمل ✅" : "يعمل 🟢";
       const box = row($("plist"), state + "\n👁 المشاهدات: " + a.views + " من " + a.target + "\n" + a.link + "\n");
       tags(box, a);
       const del = document.createElement("button");
@@ -1754,7 +1760,7 @@ function callLink(label, value){
 function adForm(){
   const video = $("atype").value === "video", file = $("afile").files[0];
   $("afile").accept = video ? "video/mp4" : "image/*";
-  $("apick").textContent = file ? "✅ " + file.name : video ? "🎬 اختيار فيديو" : "🖼 اختيار صورة";
+  $("apick").textContent = file ? file.name + " ✅" : video ? "اختيار فيديو 🎬" : "اختيار صورة 🖼";
   const source = $("vsource").value;
   $("vsource").hidden = !video;
   $("amedia").hidden = !(video && source === "link");
@@ -1774,7 +1780,7 @@ let pbalance = null;
 function checkCost(){
   $("pcost").textContent = money(Math.floor(Number($("aviews").value)));
 }
-const NO_MONEY = "❌ رصيدك غير كافٍ لنشر الإعلان";
+const NO_MONEY = "رصيدك غير كافٍ لنشر الإعلان ❌";
 let flashTimer = 0;
 // رسالة تظهر ثم تختفي بعد 4 ثوانٍ
 function flash(text){
@@ -1786,7 +1792,7 @@ $("aviews").oninput = checkCost;
 // يضيف شارتين مميزتين: نوع الإعلان ونوع الزر
 function tags(box, a){
   const make = (text, cls) => { const t = document.createElement("span"); t.className = cls; t.textContent = text; return t; };
-  box.prepend(make(a.type === "video" ? "🎬 فيديو" : "🖼 صورة", "tag"), make(a.label === "اتصال" ? "اتصل الآن" : a.label, "tag act"), document.createElement("br"));
+  box.prepend(make(a.type === "video" ? "فيديو 🎬" : "صورة 🖼", "tag"), make(a.label === "اتصال" ? "اتصل الآن" : a.label, "tag act"), document.createElement("br"));
 }
 async function uploadVideo(file){
   const CHUNK = 300000, vid = crypto.randomUUID(), count = Math.ceil(file.size / CHUNK);
@@ -1827,10 +1833,10 @@ async function previewAd(){
 }
 async function saveAd(){
   const views = Number($("aviews").value);
-  if (!views) return flash("❌ اكتب عدد المشاهدات");
-  if (!(views >= 100)) return flash("❌ الحد الأدنى للمشاهدات هو 100");
-  if (views > 1000000) return flash("❌ الحد الأعلى للمشاهدات هو 1000000");
-  if (views % 100) return flash("❌ عدد المشاهدات يجب أن يكون من مضاعفات 100");
+  if (!views) return flash("اكتب عدد المشاهدات ❌");
+  if (!(views >= 100)) return flash("الحد الأدنى للمشاهدات هو 100 ❌");
+  if (views > 1000000) return flash("الحد الأعلى للمشاهدات هو 1000000 ❌");
+  if (views % 100) return flash("عدد المشاهدات يجب أن يكون من مضاعفات 100 ❌");
   if ($("atype").value === "video" && !$("vsource").value) { $("amsg").textContent = "اختر أولاً: رابط أم فيديو من الجهاز"; return; }
   const link = linkMode() ? await fullLink(videoLink()) : "", social = SOCIAL.test(link);
   if (link && !social) { $("amsg").textContent = "ضع رابط فيديو من تيك توك أو يوتيوب أو إنستغرام أو فيسبوك"; return; }
