@@ -586,6 +586,13 @@ const money = c => "\u2067" + Number(c).toLocaleString("en-US") + " دينار\u
 const API = "https://billowing-butterfly-9f13.hl0085228-77b.workers.dev";
 
 function show(id){
+  // نحفظ الصفحة السابقة لزر الرجوع في الهاتف
+  const prev = document.querySelector(".page.on")?.id;
+  if (!goingBack && prev && prev !== id) {
+    const i = pages.indexOf(id);
+    if (i >= 0) pages.length = i; else pages.push(prev);
+    if (id === "games") pages.length = 0;
+  }
   document.querySelectorAll(".page").forEach(e => e.classList.remove("on"));
   $(id).classList.add("on");
   $("back").hidden = id in TABS;
@@ -593,7 +600,7 @@ function show(id){
     $("title").textContent = TABS[id];
     if (id === "social") $("title").append(document.querySelector(".cicon").cloneNode(true));
     document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === id));
-    try { history.replaceState(null, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
+    try { history.replaceState(history.state, "", "#" + id); } catch (e) {} // تمنعه بعض نوافذ المعاينة
   }
   // أيقونتا الإشعارات والسجل في صفحة الألعاب فقط
   $("bell").hidden = $("logbtn").hidden = id !== "games";
@@ -1350,6 +1357,8 @@ async function quizStart(){
 }
 
 // أقسام الشريط السفلي
+const pages = [];
+let goingBack = false;
 const TABS = {games:"اختر لعبتك المفضلة", walletpage:"المحفظة 💼", promo:"الترويج 📢", social:"المجتمع", profile:"حسابي 👤"};
 // نموذج الإعلان واحد: يظهر في قسم الحملة للمستخدم، وفي لوحة التحكم للمدير
 function row(parent, text){
@@ -1863,8 +1872,45 @@ async function saveAd(){
 
 window.Telegram?.WebApp?.expand();
 // فتح القسم المطلوب من الرابط
+try { history.replaceState({d:0}, ""); } catch (e) {}
 if (location.hash.slice(1) in TABS) show(location.hash.slice(1));
-addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id in TABS) show(id); });
+
+// ===== زر الرجوع في الهاتف: يغلق المفتوح أو يعود للصفحة السابقة =====
+const onPage = id => $(id).classList.contains("on");
+const inReqs = () => onPage("social") && (!$("st-reqs").hidden || !!$("sq").value);
+const inForm = () => onPage("walletpage") && !$("wclose").hidden;
+// كم خطوة رجوع متاحة الآن
+const backDepth = () => !$("adview").hidden + document.querySelectorAll(".ask").length + !!chatWith + inReqs() + inForm() + pages.length;
+function goBack(){
+  if (!$("adview").hidden) {
+    if ($("adclose").disabled) return "stay"; // لا يُتخطى عدّاد الإعلان
+    $("adclose").click(); return true;
+  }
+  const box = [...document.querySelectorAll(".ask")].pop();
+  if (box) { (box.querySelector(".askno") || box.querySelector(".askok")).click(); return true; }
+  if (chatWith) { $("cback").click(); return true; }
+  if (inReqs()) { $("sq").value = ""; search(); stab("chats"); return true; }
+  if (inForm()) { wform(""); return true; }
+  if (pages.length) { goingBack = true; show(pages.pop()); goingBack = false; return true; }
+  return false;
+}
+const histAt = () => history.state?.d || 0;
+function syncHistory(){
+  try { for (let d = histAt() + 1; d <= backDepth(); d++) history.pushState({d}, ""); } catch (e) {}
+}
+let skipPop = false;
+// التسجيل في سجل المتصفح يتم بعد لمسة المستخدم، وإلا يتجاهله Chrome
+addEventListener("click", () => setTimeout(syncHistory, 0), true);
+addEventListener("popstate", () => {
+  if (skipPop) { skipPop = false; return; }
+  const done = goBack();
+  if (done === "stay") { skipPop = true; history.forward(); return; }
+  if (!done) return history.back();
+  // العنوان يطابق التبويب الظاهر، فيبقى هو نفسه عند إعادة التحميل
+  const id = document.querySelector(".page.on").id;
+  if (id in TABS) try { history.replaceState(history.state, "", "#" + id); } catch (e) {}
+  syncHistory();
+});
 </script>
 </body>
 </html>
